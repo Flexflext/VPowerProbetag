@@ -1,0 +1,33 @@
+﻿@page "/vehicledata"
+@attribute [Authorize]
+@attribute [AuthorizeRight(RightTypes.ViewVehicle)]
+@using VPowerProbetag.Config
+@using VPowerProbetag.Enums
+@using VPowerProbetag.Models
+
+<RadzenText TextStyle="TextStyle.DisplayH4" Text="Fahrzeugstammdaten" class="rz-mb-4" />
+
+
+<RadzenDataGrid @ref="grid"
+                TItem="VehicleDataModel"
+                Data="@vehicleData"
+                Count="@count"
+                LoadData="@LoadData"
+                IsLoading="@isLoading"
+                AllowVirtualization="true"
+                AllowSorting="true"
+                AllowFiltering="false"
+                FilterCaseSensitivity="FilterCaseSensitivity.CaseInsensitive"
+                Style="height: calc(100vh - 170px);">
+    <Columns>
+        <RadzenDataGridColumn Width="60px" Filterable="false" Sortable="false">
+            <HeaderTemplate>
+                <RadzenButton Variant="Variant.Text" Icon="add" Click="Add" />
+            </HeaderTemplate>
+            <Template Context="con">
+                <RadzenButton Variant="Variant.Text" Icon="edit" Click="@(() => Edit(con.Id))" />
+            </Template>
+        </RadzenDataGridColumn>
+        <RadzenDataGridColumn Property="@nameof(VehicleDataModel.Id)" Title="Id" Width="100px" Filterable="false" />
+    </Columns>
+</RadzenDataGrid>

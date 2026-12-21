@@ -1,0 +1,128 @@
+﻿@using VPowerProbetag.Models
+
+@if (model is null)
+{
+    <RadzenProgressBarCircular ShowValue="false" Mode="ProgressBarMode.Indeterminate" />
+}
+else
+{
+    <RadzenTemplateForm TItem="VehicleDataModel" Data="@model" Submit="@SaveAsync">
+        <RadzenStack Gap="1rem">
+
+            @* ---------- Fahrzeug ---------- *@
+            <RadzenText TextStyle="TextStyle.Subtitle1" class="rz-m-0">Fahrzeug</RadzenText>
+
+            <RadzenRow Gap="1rem">
+                <RadzenColumn Size="12" SizeMD="6">
+                    <RadzenStack Gap="0.25rem">
+                        <RadzenLabel Text="Kennzeichen (A)" Component="LicensePlate" />
+                        <RadzenTextBox Name="LicensePlate" @bind-Value="model.LicensePlate"
+                                       MaxLength="15" Style="width: 100%;" />
+                        <RadzenRequiredValidator Component="LicensePlate" Text="Kennzeichen ist erforderlich." />
+                    </RadzenStack>
+                </RadzenColumn>
+
+                <RadzenColumn Size="12" SizeMD="6">
+                    <RadzenStack Gap="0.25rem">
+                        <RadzenLabel Text="FIN (E)" Component="Vin" />
+                        <RadzenTextBox Name="Vin" @bind-Value="model.Vin"
+                                       MaxLength="17" Style="width: 100%; text-transform: uppercase;" />
+                        <RadzenRequiredValidator Component="Vin" Text="FIN ist erforderlich." />
+                        <RadzenLengthValidator Component="Vin" Min="17" Max="17" Text="Die FIN muss genau 17 Zeichen haben." />
+                    </RadzenStack>
+                </RadzenColumn>
+
+                <RadzenColumn Size="12" SizeMD="6">
+                    <RadzenStack Gap="0.25rem">
+                        <RadzenLabel Text="Erstzulassung (B)" Component="FirstRegistration" />
+                        <RadzenDatePicker TValue="DateTime" Name="FirstRegistration"
+                                          @bind-Value="model.FirstRegistration"
+                                          DateFormat="dd.MM.yyyy" Style="width: 100%;" />
+                        <RadzenRequiredValidator Component="FirstRegistration" Text="Erstzulassung ist erforderlich." />
+                    </RadzenStack>
+                </RadzenColumn>
+
+                <RadzenColumn Size="12" SizeMD="6">
+                    <RadzenStack Gap="0.25rem">
+                        <RadzenLabel Text="HU gültig bis" Component="InspectionValidUntil" />
+                        <RadzenDatePicker TValue="DateTime?" Name="InspectionValidUntil"
+                                          @bind-Value="model.InspectionValidUntil"
+                                          DateFormat="dd.MM.yyyy" AllowClear="true" Style="width: 100%;" />
+                    </RadzenStack>
+                </RadzenColumn>
+            </RadzenRow>
+
+            @* ---------- Fahrzeugschein ---------- *@
+            <RadzenText TextStyle="TextStyle.Subtitle1" class="rz-m-0">Fahrzeugschein</RadzenText>
+
+            <RadzenRow Gap="1rem">
+                <RadzenColumn Size="12" SizeMD="6">
+                    <RadzenStack Gap="0.25rem">
+                        <RadzenLabel Text="Hersteller (D.1)" Component="Manufacturer" />
+                        <RadzenTextBox Name="Manufacturer" @bind-Value="model.Manufacturer"
+                                       MaxLength="100" Style="width: 100%;" />
+                        <RadzenRequiredValidator Component="Manufacturer" Text="Hersteller ist erforderlich." />
+                    </RadzenStack>
+                </RadzenColumn>
+
+                <RadzenColumn Size="12" SizeMD="6">
+                    <RadzenStack Gap="0.25rem">
+                        <RadzenLabel Text="Modell / Handelsbezeichnung (D.3)" Component="Model" />
+                        <RadzenTextBox Name="Model" @bind-Value="model.Model"
+                                       MaxLength="100" Style="width: 100%;" />
+                    </RadzenStack>
+                </RadzenColumn>
+
+                <RadzenColumn Size="12">
+                    <RadzenStack Gap="0.25rem">
+                        <RadzenLabel Text="Typ / Variante / Version (D.2)" Component="TypeDesignation" />
+                        <RadzenTextBox Name="TypeDesignation" @bind-Value="model.TypeDesignation"
+                                       MaxLength="100" Style="width: 100%;" />
+                    </RadzenStack>
+                </RadzenColumn>
+
+                <RadzenColumn Size="12" SizeMD="6">
+                    <RadzenStack Gap="0.25rem">
+                        <RadzenLabel Text="Herstellerschlüssel / HSN (2.1)" Component="ManufacturerCode" />
+                        <RadzenTextBox Name="ManufacturerCode" @bind-Value="model.ManufacturerCode"
+                                       MaxLength="4" Style="width: 100%;" />
+                    </RadzenStack>
+                </RadzenColumn>
+
+                <RadzenColumn Size="12" SizeMD="6">
+                    <RadzenStack Gap="0.25rem">
+                        <RadzenLabel Text="Typschlüssel / TSN (2.2)" Component="TypeCode" />
+                        <RadzenTextBox Name="TypeCode" @bind-Value="model.TypeCode"
+                                       MaxLength="10" Style="width: 100%; text-transform: uppercase;" />
+                    </RadzenStack>
+                </RadzenColumn>
+            </RadzenRow>
+
+            @* ---------- Halter ---------- *@
+            <RadzenText TextStyle="TextStyle.Subtitle1" class="rz-m-0">Halter</RadzenText>
+
+            <RadzenStack Gap="0.25rem">
+                <RadzenLabel Text="Halter (C.1)" Component="Owner" />
+                <RadzenTextBox Name="Owner" @bind-Value="model.Owner"
+                               MaxLength="200" Style="width: 100%;" />
+                <RadzenRequiredValidator Component="Owner" Text="Halter ist erforderlich." />
+            </RadzenStack>
+
+            @if (errorMessage is not null)
+            {
+                <RadzenAlert AlertStyle="AlertStyle.Danger" Variant="Variant.Flat"
+                             Shade="Shade.Lighter" AllowClose="false">
+                    @errorMessage
+                </RadzenAlert>
+            }
+
+            <RadzenStack Orientation="Orientation.Horizontal" JustifyContent="JustifyContent.End" Gap="0.5rem">
+                <RadzenButton Text="Abbrechen" ButtonStyle="ButtonStyle.Light"
+                              Click="@(() => DialogService.Close(false))" />
+                <RadzenButton ButtonType="ButtonType.Submit" Text="Speichern" Icon="save"
+                              ButtonStyle="ButtonStyle.Primary" IsBusy="@isSaving" BusyText="Speichern ..." />
+            </RadzenStack>
+
+        </RadzenStack>
+    </RadzenTemplateForm>
+}
