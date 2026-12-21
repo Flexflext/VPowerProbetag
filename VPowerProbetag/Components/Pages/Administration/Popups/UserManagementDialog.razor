@@ -1,0 +1,53 @@
+﻿@using VPowerProbetag.Models
+
+@if (model is null)
+{
+    <RadzenProgressBarCircular ShowValue="false" Mode="ProgressBarMode.Indeterminate" />
+}
+else
+{
+    <RadzenTemplateForm TItem="UserEditModel" Data="@model" Submit="@SaveAsync">
+        <RadzenStack Gap="1rem">
+
+            <RadzenStack Gap="0.25rem">
+                <RadzenLabel Text="Login" Component="Login" />
+                <RadzenTextBox Name="Login" @bind-Value="model.Login" Style="width: 100%;" />
+                <RadzenRequiredValidator Component="Login" Text="Login ist erforderlich." />
+            </RadzenStack>
+
+            <RadzenStack Gap="0.25rem">
+                <RadzenLabel Text="Neues Passwort" Component="Password" />
+                <RadzenPassword Name="Password" @bind-Value="model.Password"
+                                Placeholder="@(UserId == null ? "" : "Leer lassen, um es nicht zu ändern")"
+                                autocomplete="new-password" Style="width: 100%;" />
+                <RadzenCustomValidator Component="Password"
+                                       Validator="@(() => string.IsNullOrEmpty(model.Password) || model.Password.Length >= 8)"
+                                       Text="Das Passwort muss mindestens 8 Zeichen haben." />
+            </RadzenStack>
+
+            <RadzenStack Gap="0.25rem">
+                <RadzenLabel Text="Passwort wiederholen" Component="PasswordConfirm" />
+                <RadzenPassword Name="PasswordConfirm" @bind-Value="model.PasswordConfirm"
+                                autocomplete="new-password" Style="width: 100%;" />
+                <RadzenCompareValidator Component="PasswordConfirm" Value="@model.Password"
+                                        Text="Die Passwörter stimmen nicht überein." />
+            </RadzenStack>
+
+            @if (errorMessage is not null)
+            {
+                <RadzenAlert AlertStyle="AlertStyle.Danger" Variant="Variant.Flat"
+                             Shade="Shade.Lighter" AllowClose="false">
+                    @errorMessage
+                </RadzenAlert>
+            }
+
+            <RadzenStack Orientation="Orientation.Horizontal" JustifyContent="JustifyContent.End" Gap="0.5rem">
+                <RadzenButton Text="Abbrechen" ButtonStyle="ButtonStyle.Light"
+                              Click="@(() => DialogService.Close(false))" />
+                <RadzenButton ButtonType="ButtonType.Submit" Text="Speichern" Icon="save"
+                              ButtonStyle="ButtonStyle.Primary" IsBusy="@isSaving" BusyText="Speichern ..." />
+            </RadzenStack>
+
+        </RadzenStack>
+    </RadzenTemplateForm>
+}

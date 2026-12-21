@@ -1,0 +1,34 @@
+﻿@page "/rolemanagement"
+@attribute [Authorize]
+@attribute [AuthorizeRight(RightTypes.AdminAccess)]
+@using VPowerProbetag.Config
+@using VPowerProbetag.Enums
+@using VPowerProbetag.Models
+
+<RadzenText TextStyle="TextStyle.DisplayH4" Text="Rollenverwaltung" class="rz-mb-4" />
+
+<RadzenDataGrid @ref="grid"
+                TItem="RoleModel"
+                Data="@roles"
+                Count="@count"
+                LoadData="@LoadData"
+                IsLoading="@isLoading"
+                AllowVirtualization="true"
+                AllowSorting="true"
+                AllowFiltering="false"
+                Style="height: calc(100vh - 170px);">
+    <Columns>
+        <RadzenDataGridColumn Width="60px" Filterable="false" Sortable="false">
+            <HeaderTemplate>
+                <RadzenButton Variant="Variant.Text" Icon="add" Click="AddRole" />
+            </HeaderTemplate>
+            <Template Context="role">
+                <RadzenButton Variant="Variant.Text" Icon="edit" Click="@(() => EditRole(role.Id))" />
+            </Template>
+        </RadzenDataGridColumn>
+        <RadzenDataGridColumn Property="@nameof(RoleModel.Id)" Title="Id" Width="100px" />
+        <RadzenDataGridColumn Property="@nameof(RoleModel.RoleName)" Title="Rolle" />
+        <RadzenDataGridColumn Property="@nameof(RoleModel.RightCount)" Title="Anzahl Rechte" Width="150px" />
+        <RadzenDataGridColumn Property="@nameof(RoleModel.UserCount)" Title="Anzahl Benutzer" Width="150px" />
+    </Columns>
+</RadzenDataGrid>

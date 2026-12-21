@@ -1,0 +1,29 @@
+﻿@using VPowerProbetag.Components.Login
+<Router AppAssembly="typeof(Program).Assembly">
+    <Found Context="routeData">
+        <AuthorizeRouteView RouteData="routeData" DefaultLayout="GetLayout(routeData)">
+            <NotAuthorized>
+                @if (context.User.Identity?.IsAuthenticated == true)
+                {
+                    <RadzenAlert AlertStyle="AlertStyle.Warning" Variant="Variant.Flat" Shade="Shade.Lighter" AllowClose="false">
+                        Sie haben keine Berechtigung für diese Seite.
+                    </RadzenAlert>
+                }
+                else
+                {
+                    <LayoutView Layout="typeof(Layout.NonAuthLayout)">
+                        <RedirectToLogin />
+                    </LayoutView>
+                }
+            </NotAuthorized>
+        </AuthorizeRouteView>
+        <FocusOnNavigate RouteData="routeData" Selector="h1" />
+    </Found>
+</Router>
+
+@code {
+    private static Type GetLayout(RouteData routeData) =>
+        Attribute.IsDefined(routeData.PageType, typeof(AllowAnonymousAttribute))
+            ? typeof(Layout.NonAuthLayout)
+            : typeof(Layout.MainLayout);
+}

@@ -1,0 +1,12 @@
+﻿@using Radzen.Blazor
+@using VPowerProbetag.Enums
+
+<RadzenPanelMenu Match="NavLinkMatch.All">
+    <RadzenPanelMenuItem Text="Dashboard" Icon="home" Path="/" />
+    <AuthorizeView Policy="@nameof(RightTypes.AdminAccess)">
+        <RadzenPanelMenuItem Text="Admin" Icon="admin_panel_settings">
+            <RadzenPanelMenuItem Text="Benutzerverwaltung" Icon="person" Path="/usermanagement" />
+            <RadzenPanelMenuItem Text="Rollenverwaltung" Icon="user_attributes" Path="/rolemanagement" />
+        </RadzenPanelMenuItem>
+    </AuthorizeView>
+</RadzenPanelMenu>

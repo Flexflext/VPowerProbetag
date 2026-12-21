@@ -1,0 +1,54 @@
+﻿@page "/login"
+@using System.ComponentModel.DataAnnotations
+@using System.Security.Claims
+@using Microsoft.AspNetCore.Authentication
+@using Microsoft.AspNetCore.Authentication.Cookies
+@using Microsoft.EntityFrameworkCore
+@using Radzen
+@using Radzen.Blazor
+@using VPowerProbetag.EntityFramework
+@using VPowerProbetag.Services
+
+
+<RadzenStack AlignItems="AlignItems.Center" JustifyContent="JustifyContent.Center">
+    <RadzenCard Style="width: 600px; height: min-content">
+        <RadzenText TextStyle="TextStyle.H4" TagName="TagName.H1" class="rz-mb-4">Login</RadzenText>
+
+        <EditForm Model="Model" FormName="login" OnValidSubmit="LoginAsync">
+            <DataAnnotationsValidator />
+
+            <RadzenStack Gap="1rem">
+
+                <RadzenStack Gap="0.25rem">
+                    <RadzenLabel Text="Login" Component="Model.Login" />
+                    <RadzenTextBox Name="Model.Login"
+                                   @bind-Value="Model.Login"
+                                   autocomplete="username"
+                                   Style="width: 100%;" />
+                    <ValidationMessage For="() => Model.Login" class="rz-color-danger" />
+                </RadzenStack>
+
+                <RadzenStack Gap="0.25rem">
+                    <RadzenLabel Text="Passwort" Component="Model.Password" />
+                    <RadzenPassword Name="Model.Password"
+                                    @bind-Value="Model.Password"
+                                    autocomplete="current-password"
+                                    Style="width: 100%;" />
+                    <ValidationMessage For="() => Model.Password" class="rz-color-danger" />
+                </RadzenStack>
+
+                @if (!string.IsNullOrEmpty(errorMessage))
+                {
+                    <RadzenAlert AlertStyle="AlertStyle.Danger" Variant="Variant.Flat"
+                                 Shade="Shade.Lighter" AllowClose="false">
+                        @errorMessage
+                    </RadzenAlert>
+                }
+
+                <RadzenButton ButtonType="ButtonType.Submit" Text="Anmelden"
+                              ButtonStyle="ButtonStyle.Primary" Style="width: 100%;" />
+
+            </RadzenStack>
+        </EditForm>
+    </RadzenCard>
+</RadzenStack>

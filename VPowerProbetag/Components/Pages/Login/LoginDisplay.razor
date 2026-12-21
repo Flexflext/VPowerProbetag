@@ -1,0 +1,15 @@
+﻿@using Radzen
+@using Radzen.Blazor
+<AuthorizeView>
+    <Authorized>
+        <RadzenStack Orientation="Orientation.Horizontal" AlignItems="AlignItems.Center" Gap="0.5rem">
+            <RadzenIcon Icon="account_circle" />
+            <RadzenText TextStyle="TextStyle.Body1" class="rz-m-0">@context.User.Identity?.Name</RadzenText>
+            <form method="post" action="logout">
+                <AntiforgeryToken />
+                <RadzenButton ButtonType="ButtonType.Submit" Text="Logout" Icon="logout"
+                              Variant="Variant.Text" ButtonStyle="ButtonStyle.Base" />
+            </form>
+        </RadzenStack>
+    </Authorized>
+</AuthorizeView>

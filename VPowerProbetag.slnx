@@ -1,0 +1,4 @@
+<Solution>
+  <Project Path="VPowerProbetag.Client/VPowerProbetag.Client.csproj" />
+  <Project Path="VPowerProbetag/VPowerProbetag.csproj" />
+</Solution>

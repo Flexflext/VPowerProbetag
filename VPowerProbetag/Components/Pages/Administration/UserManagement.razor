@@ -1,0 +1,33 @@
+﻿@page "/usermanagement"
+@attribute [Authorize]
+@attribute [AuthorizeRight(RightTypes.AdminAccess)]
+@using VPowerProbetag.Config
+@using VPowerProbetag.Enums
+@using VPowerProbetag.Models
+
+<RadzenText TextStyle="TextStyle.DisplayH4" Text="Benutzerverwaltung" class="rz-mb-4" />
+
+<RadzenDataGrid @ref="grid"
+                TItem="UserModel"
+                Data="@users"
+                Count="@count"
+                LoadData="@LoadData"
+                IsLoading="@isLoading"
+                AllowVirtualization="true"
+                AllowSorting="true"
+                AllowFiltering="false"
+                FilterCaseSensitivity="FilterCaseSensitivity.CaseInsensitive"
+                Style="height: calc(100vh - 170px);">
+    <Columns>
+        <RadzenDataGridColumn Width="60px" Filterable="false" Sortable="false">
+            <HeaderTemplate>
+                <RadzenButton Variant="Variant.Text" Icon="add" Click="AddUser" />
+            </HeaderTemplate>
+            <Template Context="user">
+                <RadzenButton Variant="Variant.Text" Icon="edit" Click="@(() => EditUser(user.Id))" />
+            </Template>
+        </RadzenDataGridColumn>
+        <RadzenDataGridColumn Property="@nameof(UserModel.Id)" Title="Id" Width="100px" Filterable="false" />
+        <RadzenDataGridColumn Property="@nameof(UserModel.Login)" Title="Login" />
+    </Columns>
+</RadzenDataGrid>

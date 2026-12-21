@@ -1,0 +1,77 @@
+﻿@using VPowerProbetag.Models
+@inject RoleService RoleService
+@inject DialogService DialogService
+
+@if (model is null)
+{
+    <RadzenProgressBarCircular ShowValue="false" Mode="ProgressBarMode.Indeterminate" />
+}
+else
+{
+    <RadzenTemplateForm TItem="RoleEditModel" Data="@model" Submit="@SaveAsync">
+        <RadzenStack Gap="1rem">
+
+            <RadzenStack Gap="0.25rem">
+                <RadzenLabel Text="Rollenname" Component="RoleName" />
+                <RadzenTextBox Name="RoleName" @bind-Value="model.RoleName" Style="width: 100%;" />
+                <RadzenRequiredValidator Component="RoleName" Text="Rollenname ist erforderlich." />
+            </RadzenStack>
+
+            <RadzenStack Gap="0.25rem">
+                <RadzenLabel Text="Rechte" Component="RightIds" />
+                <RadzenDropDown TValue="IEnumerable<int>"
+                                Name="RightIds"
+                                @bind-Value="model.RightIds"
+                                Data="@rights"
+                                TextProperty="@nameof(RightModel.RightName)"
+                                ValueProperty="@nameof(RightModel.Id)"
+                                Multiple="true"
+                                Chips="true"
+                                MaxSelectedLabels="2"
+                                AllowClear="true"
+                                AllowFiltering="true"
+                                FilterCaseSensitivity="FilterCaseSensitivity.CaseInsensitive"
+                                Placeholder="Rechte auswählen ..."
+                                SelectAllText="Alle auswählen"
+                                Style="width: 100%;" />
+            </RadzenStack>
+
+            <RadzenStack Gap="0.25rem">
+                <RadzenLabel Text="Benutzer" Component="UserIds" />
+                <RadzenDropDown TValue="IEnumerable<int>"
+                                Name="UserIds"
+                                @bind-Value="model.UserIds"
+                                Data="@users"
+                                TextProperty="@nameof(UserModel.Login)"
+                                ValueProperty="@nameof(UserModel.Id)"
+                                Multiple="true"
+                                Chips="true"
+                                AllowClear="true"
+                                AllowFiltering="true"
+                                FilterCaseSensitivity="FilterCaseSensitivity.CaseInsensitive"
+                                Placeholder="Benutzer auswählen ..."
+                                SelectAllText="Alle auswählen"
+                                Style="width: 100%;" />
+            </RadzenStack>
+
+            @if (errorMessage is not null)
+            {
+                <RadzenAlert AlertStyle="AlertStyle.Danger" Variant="Variant.Flat"
+                             Shade="Shade.Lighter" AllowClose="false">
+                    @errorMessage
+                </RadzenAlert>
+            }
+
+            <RadzenStack Orientation="Orientation.Horizontal" JustifyContent="JustifyContent.End" Gap="0.5rem">
+                <RadzenButton Text="Abbrechen" ButtonStyle="ButtonStyle.Light"
+                              Click="@(() => DialogService.Close(false))" />
+                <RadzenButton ButtonType="ButtonType.Submit"
+                              Text="@(IsNew ? "Anlegen" : "Speichern")"
+                              Icon="save"
+                              ButtonStyle="ButtonStyle.Primary"
+                              IsBusy="@isSaving" BusyText="Speichern ..." />
+            </RadzenStack>
+
+        </RadzenStack>
+    </RadzenTemplateForm>
+}
