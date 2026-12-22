@@ -44,6 +44,9 @@ namespace VPowerProbetag.EntityFramework
             }
         }
 
-        public static void Seed(DbContext context) => SeedAsync(context).GetAwaiter().GetResult();
+        public static void Seed(DbContext context)
+        {
+            SeedAsync(context).GetAwaiter().GetResult();
+        }
     }
 }

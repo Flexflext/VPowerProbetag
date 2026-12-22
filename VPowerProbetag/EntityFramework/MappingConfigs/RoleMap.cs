@@ -1,6 +1,7 @@
-﻿using Microsoft.EntityFrameworkCore;
+using Microsoft.EntityFrameworkCore;
 using Microsoft.EntityFrameworkCore.Metadata.Builders;
 using VPowerProbetag.EntityFramework.Entities;
+using VPowerProbetag.Validation;
 
 namespace VPowerProbetag.EntityFramework.MappingConfigs
 {
@@ -10,7 +11,8 @@ namespace VPowerProbetag.EntityFramework.MappingConfigs
         {
             builder.ToTable("Role");
             builder.HasKey(x => x.Id);
-            builder.Property(x => x.RoleName);
+            builder.Property(x => x.RoleName).IsRequired().HasMaxLength(AccountLimits.RoleName);
+            builder.HasIndex(x => x.RoleName).IsUnique();
         }
     }
 }

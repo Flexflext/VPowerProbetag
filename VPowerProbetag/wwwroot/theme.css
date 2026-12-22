@@ -1,0 +1,297 @@
+﻿/* Dunkles Erscheinungsbild, angelehnt an vpowerfleet.de.
+   Wird nach dem Radzen-Theme "material-dark" geladen und überschreibt dessen Variablen. */
+:root {
+    color-scheme: dark;
+
+    /* Flächen von hinten nach vorn: Seite, Karte/Tabelle, Eingabefeld, Hover */
+    --vp-page: #12171d;
+    --vp-surface: #1b222b;
+    --vp-field: #141a21;
+    --vp-hover: #27313d;
+
+    --vp-blue: #5aabea;
+    --vp-red: #ff7070;
+    --vp-text: #c9d1d9;
+    --vp-text-strong: #f0f4f8;
+    --vp-text-muted: #9aa6b2;
+    --vp-border: #3a4653;
+    --vp-field-border: #6b7a89;
+    --vp-on-accent: #0b1218;
+    --vp-hero: linear-gradient(100deg, #04121f 0%, #0a4a76 50%, #0a2a5c 100%);
+
+    /* Graustufen des Radzen-Themes, von hell nach dunkel (u. a. Kalender, Listen, Filterfenster) */
+    --rz-base: #303b47;
+    --rz-base-50: var(--vp-text-strong);
+    --rz-base-100: var(--vp-text);
+    --rz-base-200: var(--vp-text-muted);
+    --rz-base-300: var(--vp-field-border);
+    --rz-base-400: var(--vp-border);
+    --rz-base-500: #303b47;
+    --rz-base-600: var(--vp-hover);
+    --rz-base-700: #222b35;
+    --rz-base-800: var(--vp-surface);
+    --rz-base-900: var(--vp-page);
+    --rz-primary: var(--vp-blue);
+    --rz-primary-light: #7dbdf0;
+    --rz-primary-lighter: rgba(90, 171, 234, 0.16);
+    --rz-primary-dark: #3f97db;
+    --rz-primary-darker: #3f97db;
+    --rz-on-primary: var(--vp-on-accent);
+    --rz-on-primary-light: var(--vp-on-accent);
+    --rz-on-primary-lighter: #8cc8f5;
+    --rz-on-primary-dark: var(--vp-on-accent);
+    --rz-on-primary-darker: var(--vp-on-accent);
+    /* Radzen nutzt die Sekundärfarbe z. B. für den gewählten Tag im Kalender */
+    --rz-secondary: var(--rz-primary);
+    --rz-secondary-light: var(--rz-primary-light);
+    --rz-secondary-lighter: var(--rz-primary-lighter);
+    --rz-secondary-dark: var(--rz-primary-dark);
+    --rz-secondary-darker: var(--rz-primary-darker);
+    --rz-on-secondary: var(--vp-on-accent);
+    --rz-on-secondary-light: var(--vp-on-accent);
+    --rz-on-secondary-lighter: var(--rz-on-primary-lighter);
+    --rz-on-secondary-dark: var(--vp-on-accent);
+    --rz-on-secondary-darker: var(--vp-on-accent);
+    --rz-danger: var(--vp-red);
+    --rz-danger-light: #ff9090;
+    --rz-danger-lighter: rgba(255, 112, 112, 0.16);
+    --rz-danger-dark: #f05656;
+    --rz-danger-darker: #f05656;
+    --rz-on-danger: var(--vp-on-accent);
+    --rz-on-danger-lighter: #ff9090;
+    --rz-on-warning-lighter: #ffb74d;
+    --rz-success: #81c784;
+    --rz-on-success: var(--vp-on-accent);
+    --rz-on-success-lighter: #81c784;
+    --rz-link-color: var(--vp-blue);
+    --rz-link-hover-color: var(--vp-text-strong);
+    --rz-link-text-decoration: underline;
+
+    --rz-base-background-color: var(--vp-surface);
+    --rz-body-background-color: var(--vp-page);
+    --rz-dialog-background-color: var(--vp-surface);
+    --rz-dialog-title-background-color: var(--vp-surface);
+    --rz-input-background-color: var(--vp-field);
+    --rz-input-hover-background-color: var(--vp-field);
+    --rz-input-focus-background-color: var(--vp-field);
+
+    --rz-text-font-family: Roboto, Arial, sans-serif;
+    --rz-text-color: var(--vp-text);
+    --rz-text-title-color: var(--vp-text-strong);
+    --rz-text-secondary-color: var(--vp-text);
+    --rz-text-tertiary-color: var(--vp-text-muted);
+    --rz-text-body1-letter-spacing: normal;
+    --rz-text-body2-letter-spacing: normal;
+    --rz-border-radius: 0;
+    --rz-border-base-300: 1px solid var(--vp-border);
+    --rz-border-normal: 1px solid var(--vp-field-border);
+    --rz-border-hover: 1px solid var(--vp-text-muted);
+    --rz-card-shadow: none;
+    --rz-button-shadow: none;
+    --rz-button-hover-shadow: none;
+    --rz-button-focus-shadow: none;
+    --rz-button-active-shadow: none;
+    --rz-dialog-shadow: 0 8px 32px rgba(0, 0, 0, 0.6);
+    --rz-dialog-title-font-weight: 400;
+    --rz-dialog-title-letter-spacing: normal;
+    --rz-validator-shadow: none;
+
+    --rz-header-background-color: var(--vp-surface);
+    --rz-header-color: var(--vp-text);
+    --rz-header-shadow: none;
+    --rz-sidebar-toggle-color: var(--vp-text);
+    --rz-sidebar-toggle-background-color: transparent;
+    --rz-sidebar-toggle-hover-color: var(--vp-text-strong);
+    --rz-sidebar-toggle-hover-background-color: var(--vp-hover);
+    --rz-sidebar-toggle-hover-border-radius: 0;
+    --rz-sidebar-toggle-focus-outline-offset: -2px;
+    --rz-panel-menu-item-active-indicator: var(--vp-red);
+    --rz-panel-menu-item-color: var(--vp-text);
+    --rz-panel-menu-item-hover-background-color: var(--vp-hover);
+    --rz-panel-menu-item-2nd-level-hover-background-color: var(--vp-hover);
+
+    --rz-grid-header-background-color: #222b35;
+    --rz-grid-header-sorted-background-color: var(--vp-hover);
+    --rz-grid-header-font-weight: 700;
+    --rz-grid-background-color: var(--vp-surface);
+    --rz-grid-stripe-background-color: #1f2731;
+    --rz-grid-stripe-odd-background-color: var(--vp-surface);
+    --rz-grid-hover-background-color: var(--vp-hover);
+    --rz-grid-cell-color: var(--vp-text);
+    --rz-grid-cell-border: 1px solid #2d3742;
+    --rz-grid-bottom-cell-border: 1px solid #2d3742;
+
+    /* Kompakte Größen */
+    --rz-body-font-size: 0.875rem;
+    --rz-text-body1-font-size: 0.875rem;
+    --rz-layout-body-padding: 0.25rem;
+    --rz-header-min-height: 2.75rem;
+    --rz-sidebar-width: 230px;
+    --rz-sidebar-toggle-padding: 0.625rem;
+    --rz-panel-menu-item-padding-block: 0.5rem;
+    --rz-panel-menu-item-2nd-level-padding-block: 0.375rem;
+    --rz-panel-menu-icon-margin-inline: 0 0.75rem;
+
+    --rz-input-size-md: 2rem;
+    --rz-input-padding-block-md: 0.25rem;
+    --rz-input-padding-inline-md: 0.625rem;
+    --rz-input-font-size-md: 0.875rem;
+    --rz-input-height: 2rem;
+    --rz-input-padding-block: 0.25rem;
+    --rz-input-padding-inline: 0.625rem;
+    --rz-input-font-size: 0.875rem;
+    --rz-input-line-height: 1.375rem;
+    --rz-button-size-md: 2rem;
+    --rz-checkbox-width: 1rem;
+    --rz-checkbox-height: 1rem;
+    --rz-dropdown-item-padding: 0.375rem 1rem;
+    --rz-dropdown-chips-padding-block: 0.1875rem;
+    --rz-dropdown-chips-padding-inline: 0.375rem 0.625rem;
+    --rz-datepicker-trigger-icon-size-md: 1.125rem;
+    --rz-datepicker-calendar-item-padding: 0.375rem 0;
+
+    --rz-grid-cell-padding: 0.1875rem 0.75rem;
+    --rz-grid-header-cell-padding: 0.25rem 0;
+    --rz-grid-header-title-padding-inline: 0.75rem 0;
+    --rz-grid-header-filter-icon-margin-inline: auto 0.5rem;
+    --rz-grid-header-filter-icon-font-size: 1.125rem;
+
+    --rz-dialog-title-padding-block: 0.875rem 0;
+    --rz-dialog-title-padding-inline: 1.25rem;
+    --rz-dialog-title-font-size: 1.125rem;
+    --rz-dialog-content-padding: 0.875rem 1.25rem 1.25rem;
+}
+
+body {
+    background-color: var(--vp-page);
+    font-family: var(--rz-text-font-family);
+    color: var(--vp-text);
+}
+
+a,
+.btn-link {
+    color: var(--vp-blue);
+}
+
+#blazor-error-ui a {
+    color: inherit;
+}
+
+.rz-text-display-h4,
+.vp-heading {
+    display: inline-block;
+    padding-bottom: 0.15rem;
+    border-bottom: 2px solid var(--vp-border);
+    font-size: 1.25rem;
+    font-weight: 400;
+    letter-spacing: normal;
+}
+
+.rz-header {
+    border-bottom: 4px solid transparent;
+    border-image: var(--vp-hero) 1;
+}
+
+.rz-button {
+    text-transform: none;
+    letter-spacing: normal;
+    font-weight: 700;
+}
+
+.rz-button-md {
+    padding-block: 0.25rem;
+}
+
+    .rz-button-md.rz-button-icon-left {
+        padding-inline: 0.875rem;
+    }
+
+    .rz-button-md.rz-button-icon-only {
+        padding: 0.375rem;
+    }
+
+    .rz-button-md.rz-button-icon-only .rz-button-box {
+        min-height: 1.25rem;
+    }
+
+    .rz-button-md .rzi {
+        width: 1rem;
+        height: 1rem;
+        font-size: 1rem;
+        line-height: 1rem;
+    }
+
+.rz-grid-table .rz-button-icon-only {
+    vertical-align: middle;
+    min-width: 1.625rem;
+    min-height: 1.625rem;
+    padding: 0.1875rem;
+}
+
+.rz-label,
+label {
+    font-size: 0.875rem;
+}
+
+.rz-button.rz-light:not(.rz-variant-text) {
+    border: 1px solid var(--vp-border);
+    background-color: var(--vp-hover);
+    color: var(--vp-text-strong);
+}
+
+.rz-dialog {
+    border: 1px solid var(--vp-border);
+}
+
+.rz-navigation-item-wrapper-active {
+    box-shadow: inset 4px 0 0 var(--vp-red);
+}
+
+/* Im dunklen Radzen-Theme kaum sichtbar */
+.rz-grid-filter-icon:not(.rz-grid-filter-active):not(:hover) {
+    color: var(--vp-text-muted);
+}
+
+.rz-alert {
+    margin: 0;
+    padding: 0.625rem 0.75rem;
+}
+
+.rz-text-subtitle1 {
+    font-size: 0.9375rem;
+    padding-bottom: 0.25rem;
+    border-bottom: 1px solid var(--vp-border);
+    font-weight: 700;
+}
+
+input[type="file"] {
+    width: 100%;
+    border: 1px solid var(--vp-field-border);
+    background-color: var(--vp-field);
+}
+
+    input[type="file"]::file-selector-button {
+        margin-right: 0.75rem;
+        padding: 0.3125rem 0.75rem;
+        border: 0;
+        border-right: 1px solid var(--vp-border);
+        background-color: var(--vp-hover);
+        color: var(--vp-text-strong);
+        font-weight: 700;
+        cursor: pointer;
+    }
+
+    input[type="file"]:focus-visible {
+        outline: 2px solid var(--vp-blue);
+    }
+
+.validation-message {
+    color: var(--vp-red);
+}
+
+.vp-app-name {
+    color: var(--vp-text-strong);
+    font-size: 1.125rem;
+    line-height: 1.5;
+    white-space: nowrap;
+}

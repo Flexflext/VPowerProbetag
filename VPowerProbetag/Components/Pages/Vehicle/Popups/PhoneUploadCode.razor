@@ -1,0 +1,27 @@
+@if (url is null)
+{
+    <RadzenButton Text="Mit Handy fotografieren" Icon="photo_camera" ButtonStyle="ButtonStyle.Light"
+                  Click="@Show" Disabled="@Disabled" />
+}
+else
+{
+    <RadzenStack Gap="0.75rem" AlignItems="AlignItems.Center">
+        <RadzenText TextStyle="TextStyle.Body2" class="rz-m-0">
+            QR-Code mit der Handykamera scannen und das Foto aufnehmen. Es erscheint danach automatisch hier.
+            Der Code gilt @PhoneUploadLinks.Lifetime.TotalMinutes Minuten und nur für ein Foto.
+        </RadzenText>
+        <RadzenQRCode Value="@url" Size="220px" Foreground="#000000" Background="#ffffff" />
+        <RadzenStack Orientation="Orientation.Horizontal" Gap="0.5rem">
+            <RadzenButton Text="Neuer Code" Icon="refresh" ButtonStyle="ButtonStyle.Light" Click="@Show" />
+            <RadzenButton Text="Schließen" ButtonStyle="ButtonStyle.Light" Click="@Hide" />
+        </RadzenStack>
+    </RadzenStack>
+}
+
+@if (isUnreachable)
+{
+    <RadzenAlert AlertStyle="AlertStyle.Warning" Variant="Variant.Flat" Shade="Shade.Lighter" AllowClose="false">
+        Das Handy kann diese App nicht erreichen, weil sie nur auf diesem PC läuft.
+        Bitte mit dem Startprofil "http-handy" starten. PC und Handy müssen im selben Netzwerk sein.
+    </RadzenAlert>
+}

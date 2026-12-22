@@ -3,6 +3,7 @@ using Microsoft.AspNetCore.Components.Authorization;
 using Radzen;
 using Radzen.Blazor;
 using VPowerProbetag.Components.Pages.Vehicle.Popups;
+using VPowerProbetag.Components.Shared;
 using VPowerProbetag.Config;
 using VPowerProbetag.Enums;
 using VPowerProbetag.Models;
@@ -21,15 +22,18 @@ namespace VPowerProbetag.Components.Pages.Vehicle
         private bool isLoading = false;
         private bool canCreate;
         private bool canEdit;
+        private bool canDelete;
 
 
         private RadzenDataGrid<VehicleDataModel> grid = default!;
 
-        protected override async Task OnInitializedAsync()
+        // Läuft auch, wenn sich die Rechte während der Sitzung ändern.
+        protected override async Task OnParametersSetAsync()
         {
             var user = (await AuthState).User;
             canCreate = user.HasRight(RightTypes.CreateVehicle);
             canEdit = user.HasRight(RightTypes.EditVehicle);
+            canDelete = user.HasRight(RightTypes.DeleteVehicle);
         }
 
         private async Task LoadData(LoadDataArgs args)
@@ -68,6 +72,13 @@ namespace VPowerProbetag.Components.Pages.Vehicle
                 await grid.Reload();
             }
 
+        }
+
+        private async Task Delete(VehicleDataModel vehicle)
+        {
+            if (await DeleteAction.RunAsync(DialogService, NotificationService,
+                    $"das Fahrzeug {vehicle.LicensePlate}", () => VehicleService.DeleteVehicleAsync(vehicle.Id)))
+                await grid.Reload();
         }
     }
 }

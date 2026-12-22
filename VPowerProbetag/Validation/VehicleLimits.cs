@@ -1,6 +1,5 @@
 ﻿namespace VPowerProbetag.Validation
 {
-    /// <summary>Feldlängen für Validierung, Eingabefelder, Scan und Datenbankspalten.</summary>
     public static class VehicleLimits
     {
         public const int Vin = 17;

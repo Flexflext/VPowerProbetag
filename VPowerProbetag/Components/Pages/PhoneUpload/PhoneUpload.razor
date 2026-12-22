@@ -1,0 +1,41 @@
+@page "/foto/{Token}"
+
+<div class="phone-upload">
+    <RadzenCard Style="padding: 1.5rem; background-color: rgba(18, 23, 29, 0.82); backdrop-filter: blur(16px);">
+        <RadzenText TextStyle="TextStyle.H4" TagName="TagName.H1" class="vp-heading rz-mb-4">Fahrzeugschein</RadzenText>
+
+        @if (isSent)
+        {
+            <RadzenAlert AlertStyle="AlertStyle.Success" Variant="Variant.Flat" Shade="Shade.Lighter" AllowClose="false">
+                Das Foto wurde übertragen. Weiter geht es am PC, diese Seite kann geschlossen werden.
+            </RadzenAlert>
+        }
+        else if (!Links.IsValid(Token))
+        {
+            <RadzenAlert AlertStyle="AlertStyle.Warning" Variant="Variant.Flat" Shade="Shade.Lighter" AllowClose="false">
+                Dieser Link ist abgelaufen oder wurde schon benutzt. Bitte am PC einen neuen QR-Code erzeugen.
+            </RadzenAlert>
+        }
+        else
+        {
+            <p>Bitte die Vorderseite flach hinlegen und vollständig und scharf fotografieren.</p>
+
+            @if (errorMessage is not null)
+            {
+                <RadzenAlert AlertStyle="AlertStyle.Danger" Variant="Variant.Flat" Shade="Shade.Lighter" AllowClose="false">
+                    @errorMessage
+                </RadzenAlert>
+            }
+
+            <form method="post" enctype="multipart/form-data" @formname="phone-upload" @onsubmit="SendAsync">
+                <AntiforgeryToken />
+                <label class="photo-button">
+                    <span id="photo-text">Foto aufnehmen</span>
+                    <input id="photo" type="file" name="Photo" accept="image/jpeg,image/png,image/webp" capture="environment" />
+                </label>
+            </form>
+
+            <script src="@Assets["phone-upload.js"]"></script>
+        }
+    </RadzenCard>
+</div>

@@ -48,12 +48,11 @@ namespace VPowerProbetag.Components.Pages.Vehicle.Popups
             }
         }
 
-        private async Task ScanAsync(InputFileChangeEventArgs args)
+        private async Task ScanFileAsync(InputFileChangeEventArgs args)
         {
             var file = args.File;
 
             scanError = null;
-            isScanChecked = false;
 
             var check = ImageValidator.Validate(new VehicleScanImage(file.ContentType, file.Size));
             if (!check.IsValid)
@@ -71,10 +70,29 @@ namespace VPowerProbetag.Components.Pages.Vehicle.Popups
                 await using (var stream = file.OpenReadStream(VehicleScanImageValidator.MaxSize))
                     await stream.CopyToAsync(buffer);
 
-                var image = buffer.ToArray();
-                var imageUrl = $"data:{file.ContentType};base64,{Convert.ToBase64String(image)}";
+                await ScanAsync(buffer.ToArray(), file.ContentType);
+            }
+            catch (IOException)
+            {
+                scanError = "Das Bild konnte nicht gelesen werden. Bitte erneut auswählen.";
+            }
+            finally
+            {
+                isScanning = false;
+            }
+        }
 
-                scanResult = await VehicleService.ScanDocumentAsync(image, file.ContentType);
+        private async Task ScanAsync(byte[] image, string contentType)
+        {
+            scanError = null;
+            isScanChecked = false;
+            isScanning = true;
+
+            try
+            {
+                var imageUrl = $"data:{contentType};base64,{Convert.ToBase64String(image)}";
+
+                scanResult = await VehicleService.ScanDocumentAsync(image, contentType);
                 scanResult.ApplyTo(model!);
                 modelValidator.ShowErrors([]);
 
@@ -84,10 +102,6 @@ namespace VPowerProbetag.Components.Pages.Vehicle.Popups
             catch (InvalidOperationException ex)
             {
                 scanError = ex.Message;
-            }
-            catch (IOException)
-            {
-                scanError = "Das Bild konnte nicht gelesen werden. Bitte erneut auswählen.";
             }
             finally
             {
@@ -135,7 +149,7 @@ namespace VPowerProbetag.Components.Pages.Vehicle.Popups
             var result = await dialogService.OpenAsync<VehicleDataManagementDialog>(
                 vehicleId == null ? "Fahrzeugstammdaten hinzufügen" : "Fahrzeugstammdaten bearbeiten",
                 new Dictionary<string, object> { { nameof(VehicleId), vehicleId } },
-                new DialogOptions { Width = vehicleId == null ? "min(1150px, 95vw)" : "650px" });
+                new DialogOptions { Width = vehicleId == null ? "min(1000px, 95vw)" : "560px" });
 
             return result is true;
         }

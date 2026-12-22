@@ -1,10 +1,9 @@
 using FluentValidation;
-using Microsoft.AspNetCore.Components.Authorization;
 using Radzen;
-using VPowerProbetag.Config;
 using VPowerProbetag.EntityFramework.Repositories;
 using VPowerProbetag.EntityFramework.UnitOfWorks;
 using VPowerProbetag.Enums;
+using VPowerProbetag.Infrastructure;
 using VPowerProbetag.Models;
 using VPowerProbetag.Validation;
 
@@ -12,19 +11,19 @@ namespace VPowerProbetag.Services
 {
     public class VehicleService : BaseService
     {
-        private readonly AuthenticationStateProvider _authStateProvider;
+        private readonly RightService _rightService;
         private readonly IVehicleDocumentScanner _scanner;
         private readonly IValidator<VehicleDataModel> _validator;
         private readonly IValidator<VehicleScanImage> _imageValidator;
 
         public VehicleService(
             IUnitOfWorkFactory uowFactory,
-            AuthenticationStateProvider authStateProvider,
+            RightService rightService,
             IVehicleDocumentScanner scanner,
             IValidator<VehicleDataModel> validator,
             IValidator<VehicleScanImage> imageValidator) : base(uowFactory)
         {
-            _authStateProvider = authStateProvider;
+            _rightService = rightService;
             _scanner = scanner;
             _validator = validator;
             _imageValidator = imageValidator;
@@ -44,7 +43,7 @@ namespace VPowerProbetag.Services
 
         public async Task<VehicleScanResult> ScanDocumentAsync(byte[] image, string contentType)
         {
-            await EnsureRightAsync(RightTypes.CreateVehicle, "Sie haben keine Berechtigung, Fahrzeuge anzulegen.");
+            await _rightService.EnsureRightAsync(RightTypes.CreateVehicle, "Sie haben keine Berechtigung, Fahrzeuge anzulegen.");
             await _imageValidator.EnsureValidAsync(new VehicleScanImage(contentType, image.Length));
 
             return await _scanner.ScanAsync(image, contentType);
@@ -52,7 +51,7 @@ namespace VPowerProbetag.Services
 
         public async Task CreateVehicleAsync(VehicleDataModel model)
         {
-            await EnsureRightAsync(RightTypes.CreateVehicle, "Sie haben keine Berechtigung, Fahrzeuge anzulegen.");
+            await _rightService.EnsureRightAsync(RightTypes.CreateVehicle, "Sie haben keine Berechtigung, Fahrzeuge anzulegen.");
 
             model.Id = 0;
             await _validator.EnsureValidAsync(model);
@@ -64,7 +63,7 @@ namespace VPowerProbetag.Services
 
         public async Task UpdateVehicleAsync(int id, VehicleDataModel model)
         {
-            await EnsureRightAsync(RightTypes.EditVehicle, "Sie haben keine Berechtigung, Fahrzeuge zu bearbeiten.");
+            await _rightService.EnsureRightAsync(RightTypes.EditVehicle, "Sie haben keine Berechtigung, Fahrzeuge zu bearbeiten.");
 
             model.Id = id;
             await _validator.EnsureValidAsync(model);
@@ -74,12 +73,17 @@ namespace VPowerProbetag.Services
             await uow.SaveChangesAsync();
         }
 
-        private async Task EnsureRightAsync(RightTypes right, string message)
+        public async Task DeleteVehicleAsync(int id)
         {
-            var state = await _authStateProvider.GetAuthenticationStateAsync();
+            await _rightService.EnsureRightAsync(RightTypes.DeleteVehicle, "Sie haben keine Berechtigung, Fahrzeuge zu löschen.");
 
-            if (!state.User.HasRight(right))
-                throw new InvalidOperationException(message);
+            await using var uow = await _uowFactory.CreateAsync();
+            var repository = uow.GetRepository<VehicleRepository>();
+            var vehicle = await repository.GetByIdAsync(id)
+                ?? throw new InvalidOperationException("Fahrzeug wurde nicht gefunden.");
+
+            repository.Remove(vehicle);
+            await uow.SaveChangesAsync();
         }
     }
 }

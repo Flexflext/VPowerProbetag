@@ -7,8 +7,6 @@ namespace VPowerProbetag.Validation
 {
     public class UserEditValidator : AbstractValidator<UserEditModel>
     {
-        private const int MinPasswordLength = 8;
-
         private readonly IUnitOfWorkFactory _uowFactory;
 
         public UserEditValidator(IUnitOfWorkFactory uowFactory)
@@ -16,7 +14,8 @@ namespace VPowerProbetag.Validation
             _uowFactory = uowFactory;
 
             RuleFor(u => u.Login)
-                .NotEmpty().WithMessage("Login ist erforderlich.");
+                .NotEmpty().WithMessage("Login ist erforderlich.")
+                .MaximumLength(AccountLimits.Login).WithMessage("Höchstens {MaxLength} Zeichen erlaubt.");
 
             // Beim Bearbeiten bedeutet ein leeres Passwort: nicht ändern.
             RuleFor(u => u.Password)
@@ -24,8 +23,8 @@ namespace VPowerProbetag.Validation
                 .When(u => u.Id == 0);
 
             RuleFor(u => u.Password)
-                .MinimumLength(MinPasswordLength)
-                .WithMessage($"Das Passwort muss mindestens {MinPasswordLength} Zeichen haben.")
+                .MinimumLength(AccountLimits.MinPassword)
+                .WithMessage($"Das Passwort muss mindestens {AccountLimits.MinPassword} Zeichen haben.")
                 .When(u => !string.IsNullOrEmpty(u.Password));
 
             RuleFor(u => u.PasswordConfirm)

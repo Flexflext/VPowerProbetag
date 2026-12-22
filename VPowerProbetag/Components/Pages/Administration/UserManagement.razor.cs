@@ -3,6 +3,7 @@ using Microsoft.AspNetCore.Mvc.Razor.Internal;
 using Radzen;
 using Radzen.Blazor;
 using VPowerProbetag.Components.Pages.Administration.Popups;
+using VPowerProbetag.Components.Shared;
 using VPowerProbetag.Models;
 using VPowerProbetag.Services;
 
@@ -49,7 +50,13 @@ namespace VPowerProbetag.Components.Pages.Administration
                 NotificationService.Notify(NotificationSeverity.Success, "Benutzer Erfolgreich aktualisiert.");
                 await grid.Reload();
             }
-            
+        }
+
+        private async Task DeleteUser(UserModel user)
+        {
+            if (await DeleteAction.RunAsync(DialogService, NotificationService,
+                    $"den Benutzer {user.Login}", () => UserService.DeleteUserAsync(user.Id)))
+                await grid.Reload();
         }
     }
 }

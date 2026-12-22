@@ -1,14 +1,16 @@
+using Microsoft.AspNetCore.Authentication;
 using Microsoft.AspNetCore.Authentication.Cookies;
+using Microsoft.AspNetCore.Components.Authorization;
 using Microsoft.EntityFrameworkCore;
 using Microsoft.Extensions.Options;
 using Radzen;
 using VPowerProbetag.AppSettingsOptions;
-using VPowerProbetag.Client.Pages;
 using VPowerProbetag.Components;
 using VPowerProbetag.Config;
 using VPowerProbetag.EntityFramework;
 using VPowerProbetag.EntityFramework.UnitOfWorks;
 using VPowerProbetag.Enums;
+using VPowerProbetag.Infrastructure;
 using VPowerProbetag.Services;
 
 namespace VPowerProbetag
@@ -19,14 +21,11 @@ namespace VPowerProbetag
         {
             var builder = WebApplication.CreateBuilder(args);
 
-            // Connection String aus appsettings.json auslesen
             var connectionString = builder.Configuration.GetConnectionString("DefaultConnection")
                 ?? throw new InvalidOperationException("Connection string 'DefaultConnection' wurde nicht gefunden.");
 
-            // Add services to the container.
             builder.Services.AddRazorComponents()
-                .AddInteractiveServerComponents()
-                .AddInteractiveWebAssemblyComponents();
+                .AddInteractiveServerComponents();
 
             builder.Services.AddRadzenComponents();
 
@@ -52,6 +51,7 @@ namespace VPowerProbetag
                 options.AccessDeniedPath = "/access-denied";
                 options.ExpireTimeSpan = TimeSpan.FromHours(8);
                 options.SlidingExpiration = true;
+                options.Events.OnValidatePrincipal = RefreshRightsAsync;
             }
             );
 
@@ -72,6 +72,10 @@ namespace VPowerProbetag
             builder.Services.AddSingleton<PasswortService>();
             builder.Services.AddSingleton<IUnitOfWorkFactory, UnitOfWorkFactory>();
             builder.Services.AddAppServices();
+            builder.Services.AddSingleton<RightsChangedNotifier>();
+            builder.Services.AddSingleton(TimeProvider.System);
+            builder.Services.AddSingleton<PhoneUploadLinks>();
+            builder.Services.AddScoped<AuthenticationStateProvider, LiveAuthenticationStateProvider>();
 
             builder.Services.Configure<VehicleScanOptions>(builder.Configuration.GetSection(VehicleScanOptions.SectionName));
             builder.Services.AddHttpClient<IVehicleDocumentScanner, Fahrzeugschein24Scanner>((sp, client) =>
@@ -94,15 +98,9 @@ namespace VPowerProbetag
                 await db.Database.EnsureCreatedAsync();
             }
 
-            // Configure the HTTP request pipeline.
-            if (app.Environment.IsDevelopment())
-            {
-                app.UseWebAssemblyDebugging();
-            }
-            else
+            if (!app.Environment.IsDevelopment())
             {
                 app.UseExceptionHandler("/Error");
-                // The default HSTS value is 30 days. You may want to change this for production scenarios, see https://aka.ms/aspnetcore-hsts.
                 app.UseHsts();
             }
 
@@ -113,9 +111,7 @@ namespace VPowerProbetag
 
             app.MapStaticAssets();
             app.MapRazorComponents<App>()
-                .AddInteractiveServerRenderMode()
-                .AddInteractiveWebAssemblyRenderMode()
-                .AddAdditionalAssemblies(typeof(Client._Imports).Assembly);
+                .AddInteractiveServerRenderMode();
 
             app.MapPost("/logout", async (HttpContext ctx, AuthService auth) =>
             {
@@ -124,6 +120,27 @@ namespace VPowerProbetag
             });
 
             app.Run();
+        }
+
+        private static async Task RefreshRightsAsync(CookieValidatePrincipalContext context)
+        {
+            // Für Dateien wie CSS und Skripte ist keine Datenbankabfrage nötig.
+            if (context.Principal is null || Path.HasExtension(context.Request.Path))
+                return;
+
+            var authService = context.HttpContext.RequestServices.GetRequiredService<AuthService>();
+            var principal = await authService.RefreshPrincipalAsync(context.Principal);
+
+            if (principal is null)
+            {
+                context.RejectPrincipal();
+                await context.HttpContext.SignOutAsync(CookieAuthenticationDefaults.AuthenticationScheme);
+            }
+            else if (!ReferenceEquals(principal, context.Principal))
+            {
+                context.ReplacePrincipal(principal);
+                context.ShouldRenew = true;
+            }
         }
     }
 }

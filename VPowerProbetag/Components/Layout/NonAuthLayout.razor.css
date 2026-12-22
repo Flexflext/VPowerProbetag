@@ -1,84 +1,44 @@
-.page {
-    position: relative;
+﻿.page {
     display: flex;
     flex-direction: column;
+    min-height: 100vh;
 }
 
-main {
+.bar {
+    padding: 1rem 1.5rem;
+    background-color: var(--vp-surface);
+    border-bottom: 1px solid var(--vp-border);
+}
+
+.hero {
+    position: relative;
+    isolation: isolate;
+    overflow: hidden;
     flex: 1;
-}
-
-.sidebar {
-    background-image: linear-gradient(180deg, rgb(5, 39, 103) 0%, #3a0647 70%);
-}
-
-.top-row {
-    background-color: #f7f7f7;
-    border-bottom: 1px solid #d6d5d5;
-    justify-content: flex-end;
-    height: 3.5rem;
     display: flex;
     align-items: center;
+    justify-content: center;
+    padding: 2rem 1rem;
+    background: var(--vp-hero);
 }
 
-    .top-row ::deep a, .top-row ::deep .btn-link {
-        white-space: nowrap;
-        margin-left: 1.5rem;
-        text-decoration: none;
-    }
-
-    .top-row ::deep a:hover, .top-row ::deep .btn-link:hover {
-        text-decoration: underline;
-    }
-
-    .top-row ::deep a:first-child {
-        overflow: hidden;
-        text-overflow: ellipsis;
-    }
-
-@media (max-width: 640.98px) {
-    .top-row {
-        justify-content: space-between;
-    }
-
-    .top-row ::deep a, .top-row ::deep .btn-link {
-        margin-left: 0;
-    }
+/* Weichgezeichneter Hintergrund auf eigener Ebene, damit der Login scharf bleibt.
+   Der negative Abstand verhindert helle Ränder durch den Blur. */
+.hero::before {
+    content: "";
+    position: absolute;
+    z-index: -1;
+    inset: -80px;
+    background:
+        radial-gradient(circle at 28% 30%, rgba(120, 215, 255, 0.55) 0, transparent 26%),
+        radial-gradient(circle at 74% 68%, rgba(70, 150, 235, 0.6) 0, transparent 30%),
+        radial-gradient(circle at 58% 18%, rgba(170, 225, 255, 0.3) 0, transparent 20%),
+        var(--vp-hero);
+    filter: blur(40px);
 }
-
-@media (min-width: 641px) {
-    .page {
-        flex-direction: row;
-    }
-
-    .sidebar {
-        width: 250px;
-        height: 100vh;
-        position: sticky;
-        top: 0;
-    }
-
-    .top-row {
-        position: sticky;
-        top: 0;
-        z-index: 1;
-    }
-
-    .top-row.auth ::deep a:first-child {
-        flex: 1;
-        text-align: right;
-        width: 0;
-    }
-
-    .top-row, article {
-        padding-left: 2rem !important;
-        padding-right: 1.5rem !important;
-    }
-}
-
 #blazor-error-ui {
-    color-scheme: light only;
-    background: lightyellow;
+    background: #4a3a10;
+    color: #ffe9b0;
     bottom: 0;
     box-shadow: 0 -1px 2px rgba(0, 0, 0, 0.2);
     box-sizing: border-box;

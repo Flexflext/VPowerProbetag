@@ -14,11 +14,14 @@ else
         @if (IsNew)
         {
             <RadzenColumn Size="12" SizeLG="5">
-                <RadzenStack Gap="1rem">
+                <div class="scan">
+                <div class="scan-content">
                     <RadzenText TextStyle="TextStyle.Subtitle1" class="rz-m-0">Fahrzeugschein einlesen</RadzenText>
 
                     <label for="scan-file">Foto der Vorderseite (JPG, PNG oder WebP, max. 10 MB)</label>
-                    <InputFile id="scan-file" OnChange="@ScanAsync" accept="image/jpeg,image/png,image/webp" disabled="@isScanning" />
+                    <InputFile id="scan-file" OnChange="@ScanFileAsync" accept="image/jpeg,image/png,image/webp" disabled="@isScanning" />
+
+                    <PhoneUploadCode Disabled="@isScanning" OnPhoto="@(photo => ScanAsync(photo.Image, photo.ContentType))" />
 
                     @if (isScanning)
                     {
@@ -48,32 +51,32 @@ else
 
                     @if (previewUrl is not null)
                     {
-                        @* Die Vergrößerung liegt als eigene Ebene über der Vorschau und beeinflusst die Dialoggröße daher nicht. *@
-                        <div style="position: relative; border: 1px solid var(--rz-base-300);">
-                            <div style="max-height: 60vh; overflow: auto; @(isZoomed ? "visibility: hidden;" : "")">
-                                <img src="@previewUrl" alt="Hochgeladener Fahrzeugschein" title="Klicken zum Vergrößern"
-                                     @onclick="@(() => isZoomed = true)" style="display: block; width: 100%; cursor: zoom-in;" />
-                            </div>
+                        <div class="preview">
                             @if (isZoomed)
                             {
-                                <div style="position: absolute; inset: 0; overflow: auto;">
+                                <div class="preview-zoomed">
                                     <img src="@previewUrl" alt="Hochgeladener Fahrzeugschein, vergrößert" title="Klicken zum Verkleinern"
-                                         @onclick="@(() => isZoomed = false)" style="display: block; width: 300%; max-width: none; cursor: zoom-out;" />
+                                         @onclick="@(() => isZoomed = false)" />
                                 </div>
+                            }
+                            else
+                            {
+                                <img src="@previewUrl" alt="Hochgeladener Fahrzeugschein" title="Klicken zum Vergrößern"
+                                     @onclick="@(() => isZoomed = true)" />
                             }
                         </div>
                     }
-                </RadzenStack>
+                </div>
+                </div>
             </RadzenColumn>
         }
 
         <RadzenColumn Size="12" SizeLG="@(IsNew ? 7 : 12)">
-        <RadzenStack Gap="1rem">
+        <RadzenStack Gap="0.75rem">
 
-            @* ---------- Fahrzeug ---------- *@
             <RadzenText TextStyle="TextStyle.Subtitle1" class="rz-m-0">Fahrzeug</RadzenText>
 
-            <RadzenRow Gap="1rem">
+            <RadzenRow Gap="1rem" RowGap="0.75rem">
                 <RadzenColumn Size="12" SizeMD="6">
                     <RadzenStack Gap="0.25rem">
                         <RadzenLabel Text="Kennzeichen (A)" Component="LicensePlate" />
@@ -112,10 +115,9 @@ else
                 </RadzenColumn>
             </RadzenRow>
 
-            @* ---------- Fahrzeugschein ---------- *@
             <RadzenText TextStyle="TextStyle.Subtitle1" class="rz-m-0">Fahrzeugschein</RadzenText>
 
-            <RadzenRow Gap="1rem">
+            <RadzenRow Gap="1rem" RowGap="0.75rem">
                 <RadzenColumn Size="12" SizeMD="6">
                     <RadzenStack Gap="0.25rem">
                         <RadzenLabel Text="Hersteller (D.1)" Component="Manufacturer" />
@@ -162,7 +164,6 @@ else
                 </RadzenColumn>
             </RadzenRow>
 
-            @* ---------- Halter ---------- *@
             <RadzenText TextStyle="TextStyle.Subtitle1" class="rz-m-0">Halter</RadzenText>
 
             <RadzenStack Gap="0.25rem">
@@ -172,14 +173,6 @@ else
                 <ValidationMessage For="() => model.Owner" class="rz-color-danger" />
             </RadzenStack>
 
-            @if (scanResult is not null)
-            {
-                <RadzenStack Orientation="Orientation.Horizontal" AlignItems="AlignItems.Center" Gap="0.5rem">
-                    <RadzenCheckBox TValue="bool" Name="ScanChecked" @bind-Value="isScanChecked" />
-                    <RadzenLabel Text="Ich habe alle Daten mit dem Fahrzeugschein verglichen." Component="ScanChecked" />
-                </RadzenStack>
-            }
-
             @if (errorMessage is not null)
             {
                 <RadzenAlert AlertStyle="AlertStyle.Danger" Variant="Variant.Flat"
@@ -188,7 +181,14 @@ else
                 </RadzenAlert>
             }
 
-            <RadzenStack Orientation="Orientation.Horizontal" JustifyContent="JustifyContent.End" Gap="0.5rem">
+            <RadzenStack Orientation="Orientation.Horizontal" AlignItems="AlignItems.Center" JustifyContent="JustifyContent.End" Wrap="FlexWrap.Wrap" Gap="0.5rem">
+                @if (scanResult is not null)
+                {
+                    <RadzenStack Orientation="Orientation.Horizontal" AlignItems="AlignItems.Center" Gap="0.5rem" Style="margin-right: auto;">
+                        <RadzenCheckBox TValue="bool" Name="ScanChecked" @bind-Value="isScanChecked" />
+                        <RadzenLabel Text="Alle Daten mit Fahrzeugschein verglichen" Component="ScanChecked" />
+                    </RadzenStack>
+                }
                 <RadzenButton Text="Abbrechen" ButtonStyle="ButtonStyle.Light"
                               Click="@(() => DialogService.Close(false))" />
                 <RadzenButton ButtonType="ButtonType.Submit" Text="Speichern" Icon="save"

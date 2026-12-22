@@ -6,7 +6,9 @@ namespace VPowerProbetag.Config
 {
     public static class ClaimsPrincipalExtensions
     {
-        public static bool HasRight(this ClaimsPrincipal user, RightTypes right) =>
-            user.HasClaim(AppClaimTypes.Right, right.ToString());
+        public static bool HasRight(this ClaimsPrincipal user, RightTypes right)
+        {
+            return user.HasClaim(AppClaimTypes.Right, right.ToString());
+        }
     }
 }

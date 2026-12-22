@@ -5,6 +5,9 @@
 
     public class AuthorizeRightAttribute : AuthorizeAttribute
     {
-        public AuthorizeRightAttribute(RightTypes right) => Policy = right.ToString();
+        public AuthorizeRightAttribute(RightTypes right)
+        {
+            Policy = right.ToString();
+        }
     }
 }

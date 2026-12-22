@@ -10,8 +10,9 @@ namespace VPowerProbetag.Validation
         /// </summary>
         public const string DatabaseRules = "Database";
 
-        /// <summary>Prüft alle Regeln und wirft bei Fehlern eine <see cref="ValidationException"/>.</summary>
-        public static Task EnsureValidAsync<T>(this IValidator<T> validator, T model, CancellationToken ct = default) =>
-            validator.ValidateAsync(model, options => options.IncludeAllRuleSets().ThrowOnFailures(), ct);
+        public static Task EnsureValidAsync<T>(this IValidator<T> validator, T model, CancellationToken ct = default)
+        {
+            return validator.ValidateAsync(model, options => options.IncludeAllRuleSets().ThrowOnFailures(), ct);
+        }
     }
 }

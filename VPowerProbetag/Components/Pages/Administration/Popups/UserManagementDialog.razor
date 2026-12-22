@@ -1,4 +1,5 @@
 ﻿@using VPowerProbetag.Models
+@using VPowerProbetag.Validation
 
 @if (model is null)
 {
@@ -12,12 +13,12 @@ else
 
             <RadzenStack Gap="0.25rem">
                 <RadzenLabel Text="Login" Component="Login" />
-                <RadzenTextBox Name="Login" @bind-Value="model.Login" Style="width: 100%;" />
+                <RadzenTextBox Name="Login" @bind-Value="model.Login" MaxLength="@AccountLimits.Login" Style="width: 100%;" />
                 <ValidationMessage For="() => model.Login" class="rz-color-danger" />
             </RadzenStack>
 
             <RadzenStack Gap="0.25rem">
-                <RadzenLabel Text="Neues Passwort" Component="Password" />
+                <RadzenLabel Text="@(UserId == null ? "Passwort" : "Neues Passwort")" Component="Password" />
                 <RadzenPassword Name="Password" @bind-Value="model.Password"
                                 Placeholder="@(UserId == null ? "" : "Leer lassen, um es nicht zu ändern")"
                                 autocomplete="new-password" Style="width: 100%;" />

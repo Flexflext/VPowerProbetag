@@ -1,6 +1,5 @@
 namespace VPowerProbetag.Models
 {
-    /// <summary>Ausgelesene Werte eines Fahrzeugscheins. Nicht erkannte Felder sind null.</summary>
     public class VehicleScanResult
     {
         public string? Owner { get; set; }
@@ -14,7 +13,6 @@ namespace VPowerProbetag.Models
         public string? ManufacturerCode { get; set; }
         public string? TypeCode { get; set; }
 
-        /// <summary>Hinweise für die manuelle Prüfung, z. B. unsicher gelesene Felder.</summary>
         public List<string> Hints { get; } = [];
 
         /// <summary>Übernimmt alle erkannten Werte, vorhandene Eingaben zu nicht erkannten Feldern bleiben stehen.</summary>

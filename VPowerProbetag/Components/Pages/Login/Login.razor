@@ -10,9 +10,9 @@
 @using VPowerProbetag.Services
 
 
-<RadzenStack AlignItems="AlignItems.Center" JustifyContent="JustifyContent.Center">
-    <RadzenCard Style="width: 600px; height: min-content">
-        <RadzenText TextStyle="TextStyle.H4" TagName="TagName.H1" class="rz-mb-4">Login</RadzenText>
+<div class="login">
+    <RadzenCard Style="padding: 1.5rem; background-color: rgba(18, 23, 29, 0.82); backdrop-filter: blur(16px);">
+        <RadzenText TextStyle="TextStyle.H4" TagName="TagName.H1" class="vp-heading rz-mb-4">Login</RadzenText>
 
         <EditForm Model="Model" FormName="login" OnValidSubmit="LoginAsync">
             <ModelValidator TModel="LoginModel" />
@@ -51,4 +51,4 @@
             </RadzenStack>
         </EditForm>
     </RadzenCard>
-</RadzenStack>
+</div>

@@ -5,10 +5,6 @@ using Microsoft.AspNetCore.Components.Forms;
 
 namespace VPowerProbetag.Components.Shared
 {
-    /// <summary>
-    /// Verbindet ein Formular mit dem <see cref="IValidator{T}"/> seines Modells.
-    /// Die Meldungen zeigt &lt;ValidationMessage&gt; am jeweiligen Feld an.
-    /// </summary>
     public class ModelValidator<TModel> : ComponentBase, IDisposable where TModel : class
     {
         [CascadingParameter] private EditContext EditContext { get; set; } = default!;
@@ -24,7 +20,6 @@ namespace VPowerProbetag.Components.Shared
             EditContext.OnFieldChanged += OnFieldChanged;
         }
 
-        /// <summary>Zeigt Fehler an, die erst der Service beim Speichern gefunden hat.</summary>
         public void ShowErrors(IEnumerable<ValidationFailure> errors)
         {
             _messages.Clear();
@@ -39,8 +34,10 @@ namespace VPowerProbetag.Components.Shared
             EditContext.NotifyValidationStateChanged();
         }
 
-        private void OnValidationRequested(object? sender, ValidationRequestedEventArgs args) =>
+        private void OnValidationRequested(object? sender, ValidationRequestedEventArgs args)
+        {
             ShowErrors(Validate());
+        }
 
         // Nur das geänderte Feld und bereits markierte Felder prüfen,
         // damit nicht sofort alle leeren Pflichtfelder rot werden.
@@ -50,7 +47,10 @@ namespace VPowerProbetag.Components.Shared
             ShowErrors(Validate().Where(e => fields.Contains(e.PropertyName)).ToList());
         }
 
-        private List<ValidationFailure> Validate() => Validator.Validate((TModel)EditContext.Model).Errors;
+        private List<ValidationFailure> Validate()
+        {
+            return Validator.Validate((TModel)EditContext.Model).Errors;
+        }
 
         public void Dispose()
         {

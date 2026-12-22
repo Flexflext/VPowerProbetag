@@ -13,7 +13,9 @@ namespace VPowerProbetag.EntityFramework.UnitOfWorks
             _services = services;
         }
 
-        public async Task<IUnitOfWork> CreateAsync(CancellationToken ct = default) =>
-            new UnitOfWork(await _dbFactory.CreateDbContextAsync(ct), _services);
+        public async Task<IUnitOfWork> CreateAsync(CancellationToken ct = default)
+        {
+            return new UnitOfWork(await _dbFactory.CreateDbContextAsync(ct), _services);
+        }
     }
 }

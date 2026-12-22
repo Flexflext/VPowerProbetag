@@ -5,7 +5,7 @@
 @using VPowerProbetag.Enums
 @using VPowerProbetag.Models
 
-<RadzenText TextStyle="TextStyle.DisplayH4" Text="Benutzerverwaltung" class="rz-mb-4" />
+<RadzenText TextStyle="TextStyle.DisplayH4" Text="Benutzerverwaltung" class="rz-mb-3" />
 
 <RadzenDataGrid @ref="grid"
                 TItem="UserModel"
@@ -18,14 +18,15 @@
                 AllowFiltering="true"
                 FilterMode="FilterMode.Advanced"
                 FilterCaseSensitivity="FilterCaseSensitivity.CaseInsensitive"
-                Style="height: calc(100vh - 170px);">
+                Style="height: calc(100vh - 130px);">
     <Columns>
-        <RadzenDataGridColumn Width="60px" Filterable="false" Sortable="false">
+        <RadzenDataGridColumn Width="85px" Filterable="false" Sortable="false">
             <HeaderTemplate>
                 <RadzenButton Variant="Variant.Text" Icon="add" Click="AddUser" />
             </HeaderTemplate>
             <Template Context="user">
-                <RadzenButton Variant="Variant.Text" Icon="edit" Click="@(() => EditUser(user.Id))" />
+                <RadzenButton Variant="Variant.Text" Icon="edit" Click="@(() => EditUser(user.Id))" title="Bearbeiten" />
+                <RadzenButton Variant="Variant.Text" ButtonStyle="ButtonStyle.Danger" Icon="delete" Click="@(() => DeleteUser(user))" title="Löschen" />
             </Template>
         </RadzenDataGridColumn>
         <RadzenDataGridColumn Property="@nameof(UserModel.Login)" Title="Login" />

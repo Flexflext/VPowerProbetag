@@ -22,8 +22,10 @@
 </Router>
 
 @code {
-    private static Type GetLayout(RouteData routeData) =>
-        Attribute.IsDefined(routeData.PageType, typeof(AllowAnonymousAttribute))
+    private static Type GetLayout(RouteData routeData)
+    {
+        return Attribute.IsDefined(routeData.PageType, typeof(AllowAnonymousAttribute))
             ? typeof(Layout.NonAuthLayout)
             : typeof(Layout.MainLayout);
+    }
 }

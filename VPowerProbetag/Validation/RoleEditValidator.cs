@@ -14,7 +14,8 @@ namespace VPowerProbetag.Validation
             _uowFactory = uowFactory;
 
             RuleFor(r => r.RoleName)
-                .NotEmpty().WithMessage("Rollenname ist erforderlich.");
+                .NotEmpty().WithMessage("Rollenname ist erforderlich.")
+                .MaximumLength(AccountLimits.RoleName).WithMessage("Höchstens {MaxLength} Zeichen erlaubt.");
 
             RuleSet(ValidationExtensions.DatabaseRules, () =>
                 RuleFor(r => r.RoleName)

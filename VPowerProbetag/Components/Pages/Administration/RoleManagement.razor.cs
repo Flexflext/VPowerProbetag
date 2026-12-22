@@ -2,6 +2,7 @@
 using Radzen;
 using Radzen.Blazor;
 using VPowerProbetag.Components.Pages.Administration.Popups;
+using VPowerProbetag.Components.Shared;
 using VPowerProbetag.Models;
 using VPowerProbetag.Services;
 
@@ -45,6 +46,13 @@ namespace VPowerProbetag.Components.Pages.Administration
                 NotificationService.Notify(NotificationSeverity.Success, "Speichern erfolgreich", "Rolle aktualisiert.");
                 await grid.Reload();
             }
+        }
+
+        private async Task DeleteRole(RoleModel role)
+        {
+            if (await DeleteAction.RunAsync(DialogService, NotificationService,
+                    $"die Rolle {role.RoleName}", () => RoleService.DeleteRoleAsync(role.Id)))
+                await grid.Reload();
         }
     }
 }

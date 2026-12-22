@@ -74,7 +74,7 @@ namespace VPowerProbetag.Components.Pages.Administration.Popups
         public static async Task<bool> OpenAsync(DialogService dialogService, int? userId)
         {
             var result = await dialogService.OpenAsync<UserManagementDialog>(
-                "Benutzer bearbeiten",
+                userId == null ? "Neuer Benutzer" : "Benutzer bearbeiten",
                 new Dictionary<string, object> { { nameof(UserId), userId } },
                 new DialogOptions { Width = "450px" });
 

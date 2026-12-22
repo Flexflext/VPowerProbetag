@@ -6,5 +6,6 @@
         EditVehicle,
         CreateVehicle,
         ViewVehicle,
+        DeleteVehicle,
     }
 }

@@ -27,23 +27,26 @@ namespace VPowerProbetag.EntityFramework.Repositories
         {
         }
 
-        public Task<LoadDataModel<VehicleDataModel>> GetVehicleModelsAsync(LoadDataArgs args, CancellationToken ct = default) =>
-            ToPagedAsync(Set.AsNoTracking().Select(ToModel), args, q => q.OrderBy(v => v.LicensePlate), ct);
+        public Task<LoadDataModel<VehicleDataModel>> GetVehicleModelsAsync(LoadDataArgs args, CancellationToken ct = default)
+        {
+            return Query()
+                .Select(ToModel)
+                .ToPagedAsync(args, defaultSort: nameof(VehicleDataModel.LicensePlate), ct);
+        }
 
-        public Task<VehicleDataModel?> GetVehicleModelAsync(int id, CancellationToken ct = default) =>
-            Set.AsNoTracking()
+        public Task<VehicleDataModel?> GetVehicleModelAsync(int id, CancellationToken ct = default)
+        {
+            return Query()
                 .Where(v => v.Id == id)
                 .Select(ToModel)
                 .FirstOrDefaultAsync(ct);
+        }
 
-        // Fachliche Prüfungen liegen im VehicleDataValidator und laufen vorher im Service.
-        public VehicleData Create(VehicleDataModel model)
+        public void Create(VehicleDataModel model)
         {
             var vehicle = new VehicleData();
             Apply(vehicle, model);
-
             Add(vehicle);
-            return vehicle;
         }
 
         public async Task UpdateAsync(int id, VehicleDataModel model, CancellationToken ct = default)
@@ -69,6 +72,9 @@ namespace VPowerProbetag.EntityFramework.Repositories
         }
 
         // Geleerte Textfelder liefern null, die Spalten sind aber NOT NULL.
-        private static string Clean(string? value) => value?.Trim() ?? string.Empty;
+        private static string Clean(string? value)
+        {
+            return value?.Trim() ?? string.Empty;
+        }
     }
 }

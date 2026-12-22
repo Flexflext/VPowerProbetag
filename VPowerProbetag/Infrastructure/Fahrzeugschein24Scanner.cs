@@ -7,7 +7,7 @@ using VPowerProbetag.AppSettingsOptions;
 using VPowerProbetag.Models;
 using VPowerProbetag.Validation;
 
-namespace VPowerProbetag.Services
+namespace VPowerProbetag.Infrastructure
 {
     /// <summary>Anbindung an https://fahrzeugschein24.de/api-docs</summary>
     public class Fahrzeugschein24Scanner : IVehicleDocumentScanner
@@ -237,25 +237,32 @@ namespace VPowerProbetag.Services
         }
 
         // Die Doku zeigt für "ez" beide Schreibweisen.
-        private static DateTime? ParseDate(string? text) =>
-            DateTime.TryParseExact(text, ["yyyy-MM-dd", "dd.MM.yyyy"], CultureInfo.InvariantCulture, DateTimeStyles.None, out var date)
+        private static DateTime? ParseDate(string? text)
+        {
+            return DateTime.TryParseExact(text, ["yyyy-MM-dd", "dd.MM.yyyy"], CultureInfo.InvariantCulture, DateTimeStyles.None, out var date)
                 ? date
                 : null;
+        }
 
         // "hu" ist MM/JJJJ, die HU gilt bis zum Monatsende.
-        private static DateTime? ParseInspection(string? text) =>
-            DateTime.TryParseExact(text, ["MM/yyyy", "M/yyyy"], CultureInfo.InvariantCulture, DateTimeStyles.None, out var month)
+        private static DateTime? ParseInspection(string? text)
+        {
+            return DateTime.TryParseExact(text, ["MM/yyyy", "M/yyyy"], CultureInfo.InvariantCulture, DateTimeStyles.None, out var month)
                 ? month.AddMonths(1).AddDays(-1)
                 : null;
+        }
 
-        private static string GetErrorMessage(HttpStatusCode status) => (int)status switch
+        private static string GetErrorMessage(HttpStatusCode status)
         {
-            401 => "Der API-Schlüssel für den Auslesedienst ist ungültig.",
-            402 => "Der Tarif des Auslesedienstes enthält diese Funktion nicht.",
-            413 => "Das Bild ist zu groß.",
-            415 => "Dieses Bildformat wird nicht unterstützt.",
-            429 => "Das Limit des Auslesedienstes ist erreicht. Bitte später erneut versuchen oder das Monatskontingent prüfen.",
-            _ => "Der Auslesedienst konnte das Bild nicht verarbeiten. Bitte später erneut versuchen."
-        };
+            return (int)status switch
+            {
+                401 => "Der API-Schlüssel für den Auslesedienst ist ungültig.",
+                402 => "Der Tarif des Auslesedienstes enthält diese Funktion nicht.",
+                413 => "Das Bild ist zu groß.",
+                415 => "Dieses Bildformat wird nicht unterstützt.",
+                429 => "Das Limit des Auslesedienstes ist erreicht. Bitte später erneut versuchen oder das Monatskontingent prüfen.",
+                _ => "Der Auslesedienst konnte das Bild nicht verarbeiten. Bitte später erneut versuchen."
+            };
+        }
     }
 }
