@@ -1,14 +1,19 @@
-﻿using Radzen;
+﻿using FluentValidation;
+using Radzen;
 using VPowerProbetag.EntityFramework.Repositories;
 using VPowerProbetag.EntityFramework.UnitOfWorks;
 using VPowerProbetag.Models;
+using VPowerProbetag.Validation;
 
 namespace VPowerProbetag.Services
 {
     public class UserService : BaseService
     {
-        public UserService(IUnitOfWorkFactory uowFactory) : base(uowFactory)
+        private readonly IValidator<UserEditModel> _validator;
+
+        public UserService(IUnitOfWorkFactory uowFactory, IValidator<UserEditModel> validator) : base(uowFactory)
         {
+            _validator = validator;
         }
 
         internal async Task<LoadDataModel<UserModel>> GetUsersAsync(LoadDataArgs args)
@@ -29,20 +34,26 @@ namespace VPowerProbetag.Services
             }
         }
 
-        public async Task UpdateUserAsync(int id, string login, string? newPassword)
+        public async Task UpdateUserAsync(int id, UserEditModel model)
         {
+            model.Id = id;
+            await _validator.EnsureValidAsync(model);
+
             await using (var uow = await _uowFactory.CreateAsync())
             {
-                await uow.GetRepository<UserRepo>().UpdateAsync(id, login.Trim(), newPassword);
+                await uow.GetRepository<UserRepo>().UpdateAsync(id, model.Login.Trim(), model.Password);
                 await uow.SaveChangesAsync();
             }
         }
 
-        public async Task CreateUserAsync(string login, string password)
+        public async Task CreateUserAsync(UserEditModel model)
         {
+            model.Id = 0;
+            await _validator.EnsureValidAsync(model);
+
             await using (var uow = await _uowFactory.CreateAsync())
             {
-                await uow.GetRepository<UserRepo>().CreateAsync(login.Trim(), password);
+                uow.GetRepository<UserRepo>().Create(model.Login.Trim(), model.Password!);
                 await uow.SaveChangesAsync();
             }
         }

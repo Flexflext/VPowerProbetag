@@ -9,12 +9,13 @@
 else
 {
     <RadzenTemplateForm TItem="RoleEditModel" Data="@model" Submit="@SaveAsync">
+        <ModelValidator @ref="modelValidator" TModel="RoleEditModel" />
         <RadzenStack Gap="1rem">
 
             <RadzenStack Gap="0.25rem">
                 <RadzenLabel Text="Rollenname" Component="RoleName" />
                 <RadzenTextBox Name="RoleName" @bind-Value="model.RoleName" Style="width: 100%;" />
-                <RadzenRequiredValidator Component="RoleName" Text="Rollenname ist erforderlich." />
+                <ValidationMessage For="() => model.RoleName" class="rz-color-danger" />
             </RadzenStack>
 
             <RadzenStack Gap="0.25rem">

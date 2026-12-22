@@ -25,11 +25,9 @@ namespace VPowerProbetag.EntityFramework.Repositories
             return user != null && _passwordService.Check(user, password) ? user : null;
         }
 
-        public async Task<User> CreateAsync(string username, string password, CancellationToken ct = default)
+        // Fachliche Prüfungen liegen im UserEditValidator und laufen vorher im Service.
+        public User Create(string username, string password)
         {
-            if (await AnyAsync(u => u.Login == username, ct))
-                throw new InvalidOperationException($"User '{username}' already exists.");
-
             var user = new User { Login = username };
             user.PasswordHash = _passwordService.Hash(user, password);
             Add(user);
@@ -53,9 +51,6 @@ namespace VPowerProbetag.EntityFramework.Repositories
         {
             var user = await GetByIdAsync(id, ct)
                 ?? throw new InvalidOperationException("Benutzer wurde nicht gefunden.");
-
-            if (await AnyAsync(u => u.Login == login && u.Id != id, ct))
-                throw new InvalidOperationException($"Der Login '{login}' ist bereits vergeben.");
 
             user.Login = login;
 

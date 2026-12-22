@@ -1,6 +1,7 @@
-﻿using Microsoft.AspNetCore.Components;
+﻿using FluentValidation;
+using Microsoft.AspNetCore.Components;
 using Radzen;
-using VPowerProbetag.EntityFramework.Entities;
+using VPowerProbetag.Components.Shared;
 using VPowerProbetag.Models;
 using VPowerProbetag.Services;
 
@@ -13,6 +14,7 @@ namespace VPowerProbetag.Components.Pages.Administration.Popups
         [Inject] public UserService UserService { get; set; }
 
         private UserEditModel? model;
+        private ModelValidator<UserEditModel> modelValidator = default!;
         private string? errorMessage;
         private bool isSaving;
 
@@ -28,7 +30,7 @@ namespace VPowerProbetag.Components.Pages.Administration.Popups
                     return;
                 }
 
-                model = new UserEditModel { Login = user.Login };
+                model = new UserEditModel { Id = user.Id, Login = user.Login };
             }
             else
             {
@@ -45,15 +47,19 @@ namespace VPowerProbetag.Components.Pages.Administration.Popups
             {
                 if (UserId != null)
                 {
-                    await UserService.UpdateUserAsync(UserId.Value, model!.Login, model.Password);
+                    await UserService.UpdateUserAsync(UserId.Value, model!);
                 }
                 else
                 {
-                    await UserService.CreateUserAsync(model!.Login, model.Password!);
+                    await UserService.CreateUserAsync(model!);
                 }
 
                 
                 DialogService.Close(true);
+            }
+            catch (ValidationException ex)
+            {
+                modelValidator.ShowErrors(ex.Errors);
             }
             catch (InvalidOperationException ex)
             {

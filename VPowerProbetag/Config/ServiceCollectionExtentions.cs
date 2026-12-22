@@ -1,4 +1,5 @@
-﻿using Microsoft.Extensions.DependencyInjection;
+﻿using FluentValidation;
+using Microsoft.Extensions.DependencyInjection;
 using VPowerProbetag.Services;
 
 
@@ -14,6 +15,8 @@ namespace VPowerProbetag.Config
 
             foreach (var typ in typen)
                 services.AddScoped(typ);
+
+            services.AddValidatorsFromAssemblyContaining<BaseService>();
 
             return services;
         }

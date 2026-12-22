@@ -7,12 +7,13 @@
 else
 {
     <RadzenTemplateForm TItem="UserEditModel" Data="@model" Submit="@SaveAsync">
+        <ModelValidator @ref="modelValidator" TModel="UserEditModel" />
         <RadzenStack Gap="1rem">
 
             <RadzenStack Gap="0.25rem">
                 <RadzenLabel Text="Login" Component="Login" />
                 <RadzenTextBox Name="Login" @bind-Value="model.Login" Style="width: 100%;" />
-                <RadzenRequiredValidator Component="Login" Text="Login ist erforderlich." />
+                <ValidationMessage For="() => model.Login" class="rz-color-danger" />
             </RadzenStack>
 
             <RadzenStack Gap="0.25rem">
@@ -20,17 +21,14 @@ else
                 <RadzenPassword Name="Password" @bind-Value="model.Password"
                                 Placeholder="@(UserId == null ? "" : "Leer lassen, um es nicht zu ändern")"
                                 autocomplete="new-password" Style="width: 100%;" />
-                <RadzenCustomValidator Component="Password"
-                                       Validator="@(() => string.IsNullOrEmpty(model.Password) || model.Password.Length >= 8)"
-                                       Text="Das Passwort muss mindestens 8 Zeichen haben." />
+                <ValidationMessage For="() => model.Password" class="rz-color-danger" />
             </RadzenStack>
 
             <RadzenStack Gap="0.25rem">
                 <RadzenLabel Text="Passwort wiederholen" Component="PasswordConfirm" />
                 <RadzenPassword Name="PasswordConfirm" @bind-Value="model.PasswordConfirm"
                                 autocomplete="new-password" Style="width: 100%;" />
-                <RadzenCompareValidator Component="PasswordConfirm" Value="@model.Password"
-                                        Text="Die Passwörter stimmen nicht überein." />
+                <ValidationMessage For="() => model.PasswordConfirm" class="rz-color-danger" />
             </RadzenStack>
 
             @if (errorMessage is not null)

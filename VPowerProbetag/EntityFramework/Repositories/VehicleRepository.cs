@@ -36,13 +36,11 @@ namespace VPowerProbetag.EntityFramework.Repositories
                 .Select(ToModel)
                 .FirstOrDefaultAsync(ct);
 
-        public async Task<VehicleData> CreateAsync(VehicleDataModel model, CancellationToken ct = default)
+        // Fachliche Prüfungen liegen im VehicleDataValidator und laufen vorher im Service.
+        public VehicleData Create(VehicleDataModel model)
         {
             var vehicle = new VehicleData();
             Apply(vehicle, model);
-
-            if (await AnyAsync(v => v.Vin == vehicle.Vin, ct))
-                throw new InvalidOperationException($"Ein Fahrzeug mit der FIN '{vehicle.Vin}' existiert bereits.");
 
             Add(vehicle);
             return vehicle;
@@ -54,9 +52,6 @@ namespace VPowerProbetag.EntityFramework.Repositories
                 ?? throw new InvalidOperationException("Fahrzeug wurde nicht gefunden.");
 
             Apply(vehicle, model);
-
-            if (await AnyAsync(v => v.Vin == vehicle.Vin && v.Id != id, ct))
-                throw new InvalidOperationException($"Ein Fahrzeug mit der FIN '{vehicle.Vin}' existiert bereits.");
         }
 
         private static void Apply(VehicleData vehicle, VehicleDataModel model)
@@ -64,8 +59,7 @@ namespace VPowerProbetag.EntityFramework.Repositories
             vehicle.Owner = Clean(model.Owner);
             vehicle.Vin = Clean(model.Vin).ToUpperInvariant();
             vehicle.LicensePlate = Clean(model.LicensePlate);
-            vehicle.FirstRegistration = model.FirstRegistration
-                ?? throw new InvalidOperationException("Erstzulassung ist erforderlich.");
+            vehicle.FirstRegistration = model.FirstRegistration!.Value;
             vehicle.InspectionValidUntil = model.InspectionValidUntil;
             vehicle.Manufacturer = Clean(model.Manufacturer);
             vehicle.Model = Clean(model.Model);

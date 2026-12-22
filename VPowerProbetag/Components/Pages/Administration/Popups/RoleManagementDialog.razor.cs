@@ -1,5 +1,7 @@
-﻿using Microsoft.AspNetCore.Components;
+﻿using FluentValidation;
+using Microsoft.AspNetCore.Components;
 using Radzen;
+using VPowerProbetag.Components.Shared;
 using VPowerProbetag.Models;
 
 namespace VPowerProbetag.Components.Pages.Administration.Popups
@@ -11,6 +13,7 @@ namespace VPowerProbetag.Components.Pages.Administration.Popups
         private bool IsNew => RoleId is null;
 
         private RoleEditModel? model;
+        private ModelValidator<RoleEditModel> modelValidator = default!;
         private List<RightModel> rights;
         private List<UserModel> users = [];
         private string? errorMessage;
@@ -60,6 +63,10 @@ namespace VPowerProbetag.Components.Pages.Administration.Popups
                     await RoleService.UpdateRoleAsync(RoleId!.Value, model!);
 
                 DialogService.Close(true);
+            }
+            catch (ValidationException ex)
+            {
+                modelValidator.ShowErrors(ex.Errors);
             }
             catch (InvalidOperationException ex)
             {

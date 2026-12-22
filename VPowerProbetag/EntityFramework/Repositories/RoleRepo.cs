@@ -30,17 +30,16 @@ public class RoleRepository : Repository<Role>
             .Where(r => r.Id == id)
             .Select(r => new RoleEditModel
             {
+                Id = r.Id,
                 RoleName = r.RoleName,
                 RightIds = r.RoleToRightsNavigations.Select(rr => rr.RightId).ToList(),
                 UserIds = r.UserToRoleNavigations.Select(ur => ur.UserId).ToList()
             })
             .FirstOrDefaultAsync(ct);
 
-    public async Task<Role> CreateAsync(RoleEditModel model, CancellationToken ct = default)
+    // Fachliche Prüfungen liegen im RoleEditValidator und laufen vorher im Service.
+    public Role Create(RoleEditModel model)
     {
-        if (await AnyAsync(r => r.RoleName == model.RoleName, ct))
-            throw new InvalidOperationException($"Die Rolle '{model.RoleName}' existiert bereits.");
-
         var role = new Role { RoleName = model.RoleName };
         ApplyLinks(role, model);
 
@@ -55,9 +54,6 @@ public class RoleRepository : Repository<Role>
             .Include(r => r.UserToRoleNavigations)
             .FirstOrDefaultAsync(r => r.Id == id, ct)
             ?? throw new InvalidOperationException("Rolle wurde nicht gefunden.");
-
-        if (await AnyAsync(r => r.RoleName == model.RoleName && r.Id != id, ct))
-            throw new InvalidOperationException($"Die Rolle '{model.RoleName}' existiert bereits.");
 
         role.RoleName = model.RoleName;
         ApplyLinks(role, model);

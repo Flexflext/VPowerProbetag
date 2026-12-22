@@ -1,6 +1,8 @@
 using Microsoft.AspNetCore.Authentication.Cookies;
 using Microsoft.EntityFrameworkCore;
+using Microsoft.Extensions.Options;
 using Radzen;
+using VPowerProbetag.AppSettingsOptions;
 using VPowerProbetag.Client.Pages;
 using VPowerProbetag.Components;
 using VPowerProbetag.Config;
@@ -70,6 +72,13 @@ namespace VPowerProbetag
             builder.Services.AddSingleton<PasswortService>();
             builder.Services.AddSingleton<IUnitOfWorkFactory, UnitOfWorkFactory>();
             builder.Services.AddAppServices();
+
+            builder.Services.Configure<VehicleScanOptions>(builder.Configuration.GetSection(VehicleScanOptions.SectionName));
+            builder.Services.AddHttpClient<IVehicleDocumentScanner, Fahrzeugschein24Scanner>((sp, client) =>
+            {
+                client.BaseAddress = new Uri(sp.GetRequiredService<IOptions<VehicleScanOptions>>().Value.BaseUrl);
+                client.Timeout = TimeSpan.FromSeconds(60);
+            });
 
             var app = builder.Build();
 
