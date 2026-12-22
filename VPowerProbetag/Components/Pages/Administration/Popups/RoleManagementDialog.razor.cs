@@ -9,6 +9,7 @@ namespace VPowerProbetag.Components.Pages.Administration.Popups
     public partial class RoleManagementDialog : ComponentBase
     {
         [Parameter] public int? RoleId { get; set; }
+        [Inject] private NotificationService NotificationService { get; set; } = default!;
 
         private bool IsNew => RoleId is null;
 
@@ -35,19 +36,27 @@ namespace VPowerProbetag.Components.Pages.Administration.Popups
 
         protected override async Task OnInitializedAsync()
         {
-            rights = await RoleService.GetRightsAsync();
-            users = await RoleService.GetUsersAsync();
-
-            if (IsNew)
+            try
             {
-                model = new RoleEditModel();
-                return;
+                rights = await RoleService.GetRightsAsync();
+                users = await RoleService.GetUsersAsync();
+
+                if (IsNew)
+                {
+                    model = new RoleEditModel();
+                    return;
+                }
+
+                model = await RoleService.GetRoleAsync(RoleId!.Value);
+
+                if (model is null)
+                    DialogService.Close(false);
             }
-
-            model = await RoleService.GetRoleAsync(RoleId!.Value);
-
-            if (model is null)
+            catch (InvalidOperationException ex)
+            {
+                NotificationService.Notify(NotificationSeverity.Error, "Laden nicht möglich", ex.Message);
                 DialogService.Close(false);
+            }
         }
 
         private async Task SaveAsync()

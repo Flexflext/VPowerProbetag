@@ -14,6 +14,7 @@ namespace VPowerProbetag.Components.Pages.Vehicle.Popups
         [Parameter] public int? VehicleId { get; set; }
         [Inject] public DialogService DialogService { get; set; }
         [Inject] public VehicleService VehicleService { get; set; }
+        [Inject] private NotificationService NotificationService { get; set; } = default!;
         [Inject] private IValidator<VehicleScanImage> ImageValidator { get; set; } = default!;
 
         private VehicleDataModel? model;
@@ -35,16 +36,23 @@ namespace VPowerProbetag.Components.Pages.Vehicle.Popups
 
         protected override async Task OnInitializedAsync()
         {
-            if (VehicleId != null)
+            if (VehicleId is null)
+            {
+                model = new VehicleDataModel();
+                return;
+            }
+
+            try
             {
                 model = await VehicleService.GetVehicleAsync(VehicleId.Value);
 
                 if (model is null)
                     DialogService.Close(false);
             }
-            else
+            catch (InvalidOperationException ex)
             {
-                model = new VehicleDataModel();
+                NotificationService.Notify(NotificationSeverity.Error, "Laden nicht möglich", ex.Message);
+                DialogService.Close(false);
             }
         }
 

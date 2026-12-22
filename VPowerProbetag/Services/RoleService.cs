@@ -32,18 +32,24 @@ public class RoleService : BaseService
 
     public async Task<LoadDataModel<RoleModel>> GetRolesAsync(LoadDataArgs args)
     {
+        await _rightService.EnsureRightAsync(RightTypes.AdminAccess, NoRight);
+
         await using var uow = await _uowFactory.CreateAsync();
         return await uow.GetRepository<RoleRepository>().GetRoleModelsAsync(args);
     }
 
     public async Task<RoleEditModel?> GetRoleAsync(int id)
     {
+        await _rightService.EnsureRightAsync(RightTypes.AdminAccess, NoRight);
+
         await using var uow = await _uowFactory.CreateAsync();
         return await uow.GetRepository<RoleRepository>().GetEditModelAsync(id);
     }
 
     public async Task<List<RightModel>> GetRightsAsync()
     {
+        await _rightService.EnsureRightAsync(RightTypes.AdminAccess, NoRight);
+
         await using var uow = await _uowFactory.CreateAsync();
         return await uow.Repository<Right>()
             .Query()
@@ -54,6 +60,8 @@ public class RoleService : BaseService
 
     public async Task<List<UserModel>> GetUsersAsync()
     {
+        await _rightService.EnsureRightAsync(RightTypes.AdminAccess, NoRight);
+
         await using var uow = await _uowFactory.CreateAsync();
         return await uow.Repository<User>()
             .Query()

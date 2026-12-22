@@ -11,6 +11,8 @@ namespace VPowerProbetag.Services
 {
     public class VehicleService : BaseService
     {
+        private const string NoViewRight = "Sie haben keine Berechtigung, Fahrzeuge anzusehen.";
+
         private readonly RightService _rightService;
         private readonly IVehicleDocumentScanner _scanner;
         private readonly IValidator<VehicleDataModel> _validator;
@@ -31,12 +33,16 @@ namespace VPowerProbetag.Services
 
         public async Task<LoadDataModel<VehicleDataModel>> GetVehiclesAsync(LoadDataArgs args)
         {
+            await _rightService.EnsureRightAsync(RightTypes.ViewVehicle, NoViewRight);
+
             await using var uow = await _uowFactory.CreateAsync();
             return await uow.GetRepository<VehicleRepository>().GetVehicleModelsAsync(args);
         }
 
         public async Task<VehicleDataModel?> GetVehicleAsync(int id)
         {
+            await _rightService.EnsureRightAsync(RightTypes.ViewVehicle, NoViewRight);
+
             await using var uow = await _uowFactory.CreateAsync();
             return await uow.GetRepository<VehicleRepository>().GetVehicleModelAsync(id);
         }

@@ -12,6 +12,7 @@ namespace VPowerProbetag.Components.Pages.Administration.Popups
         [Parameter] public int? UserId { get; set; }
         [Inject] public DialogService DialogService { get; set; }
         [Inject] public UserService UserService { get; set; }
+        [Inject] private NotificationService NotificationService { get; set; } = default!;
 
         private UserEditModel? model;
         private ModelValidator<UserEditModel> modelValidator = default!;
@@ -20,7 +21,13 @@ namespace VPowerProbetag.Components.Pages.Administration.Popups
 
         protected override async Task OnInitializedAsync()
         {
-            if (UserId != null)
+            if (UserId is null)
+            {
+                model = new UserEditModel { Login = string.Empty };
+                return;
+            }
+
+            try
             {
                 var user = await UserService.GetUserAsync(UserId.Value);
 
@@ -32,9 +39,10 @@ namespace VPowerProbetag.Components.Pages.Administration.Popups
 
                 model = new UserEditModel { Id = user.Id, Login = user.Login };
             }
-            else
+            catch (InvalidOperationException ex)
             {
-                model = new UserEditModel { Login = string.Empty };
+                NotificationService.Notify(NotificationSeverity.Error, "Laden nicht möglich", ex.Message);
+                DialogService.Close(false);
             }
         }
 

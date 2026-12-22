@@ -35,12 +35,16 @@ namespace VPowerProbetag.Services
 
         public async Task<LoadDataModel<UserModel>> GetUsersAsync(LoadDataArgs args)
         {
+            await _rightService.EnsureRightAsync(RightTypes.AdminAccess, NoRight);
+
             await using var uow = await _uowFactory.CreateAsync();
             return await uow.GetRepository<UserRepository>().GetUserModelsAsync(args);
         }
 
         public async Task<UserModel?> GetUserAsync(int id)
         {
+            await _rightService.EnsureRightAsync(RightTypes.AdminAccess, NoRight);
+
             await using var uow = await _uowFactory.CreateAsync();
             var user = await uow.GetRepository<UserRepository>().GetByIdAsync(id);
 

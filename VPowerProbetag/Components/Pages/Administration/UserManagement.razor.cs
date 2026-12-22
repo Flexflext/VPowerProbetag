@@ -25,11 +25,22 @@ namespace VPowerProbetag.Components.Pages.Administration
         {
             isLoading = true;
 
-            LoadDataModel<UserModel> result = await UserService.GetUsersAsync(args);
-            users = result.ListData;
-            count = result.Count;
-
-            isLoading = false;
+            try
+            {
+                LoadDataModel<UserModel> result = await UserService.GetUsersAsync(args);
+                users = result.ListData;
+                count = result.Count;
+            }
+            catch (InvalidOperationException ex)
+            {
+                users = [];
+                count = 0;
+                NotificationService.Notify(NotificationSeverity.Error, "Laden nicht möglich", ex.Message);
+            }
+            finally
+            {
+                isLoading = false;
+            }
         }
 
         private async Task AddUser()

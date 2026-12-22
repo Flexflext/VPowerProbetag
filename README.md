@@ -4,17 +4,36 @@ Vor dem Start in der Datei "VPowerProbetag/appsettings.json" unter "ConnectionSt
 
 Danach das Projekt "VPowerProbetag" starten. Die Datenbank wird automatisch angelegt.
 
-Anmelden mit dem Login "admin" und dem Passwort "test".
+## Testbenutzer
+
+Alle Testbenutzer haben das Passwort "test".
+
+- "admin": verwaltet Benutzer und Rollen und darf alles mit Fahrzeugen
+- "creator": darf Fahrzeuge ansehen, anlegen, bearbeiten und löschen
+- "editor": darf Fahrzeuge ansehen und bearbeiten
+- "viewer": darf Fahrzeuge nur ansehen
+
+## Aufbau
+
+Oberfläche → Services → Unit of Work und Repositories → Datenbank
+
+- "Components": Seiten und Dialoge
+- "Services": Fachlogik, prüft Rechte und Eingaben
+- "EntityFramework": Datenzugriff mit Unit of Work und Repositories
+- "Validation": gemeinsame Prüfregeln für Dialoge und Services
+- "Infrastructure": Auslesedienst und Fotoübertragung vom Handy
+
+Die Unit-Tests liegen im Projekt "VPowerProbetag.Tests".
 
 ## Seeding
 
-Die Einstellung "Enabled" unter "Seeding" legt den Benutzer "admin" sowie die Rollen und Rechte an. Beim ersten Start muss der Wert auf "true" stehen.
+Die Einstellung "Enabled" unter "Seeding" legt die Testbenutzer, Rollen und Rechte sowie erfundene Beispielfahrzeuge an. Beim ersten Start muss der Wert auf "true" stehen.
 
 Die Einstellung "RecreateOnStartup" unter "Seeding" löscht die Datenbank bei jedem Start und legt sie neu an, wenn der Wert auf "true" steht (nur in der Umgebung "Development"). Um Daten zu behalten, auf "false" stellen.
 
 ## API-Key für das Auslesen des Fahrzeugscheins
 
-Das Auslesen läuft über den Dienst "Fahrzeugschein24", der pro Monat nur eine begrenzte Anzahl an Auslesungen erlaubt. Das Limit des hinterlegten API-Keys ist für diesen Monat erreicht. Funktioniert das Auslesen nicht, muss der Key eventuell durch einen eigenen ersetzt werden.
+Das Auslesen läuft über den Dienst "Fahrzeugschein24", der pro Monat nur eine begrenzte Anzahl an Auslesungen erlaubt. Ist das Limit des hinterlegten API-Keys erreicht, muss er durch einen eigenen ersetzt werden.
 
 Dazu in der Datei "VPowerProbetag/appsettings.json" unter "VehicleScan" den Wert "ApiKey" ändern und die App neu starten. Alle anderen Funktionen laufen auch ohne gültigen Key, die Fahrzeugdaten können dann von Hand eingetragen werden.
 

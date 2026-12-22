@@ -1,4 +1,5 @@
 using FluentValidation;
+using Radzen;
 using VPowerProbetag.EntityFramework.Entities;
 using VPowerProbetag.Enums;
 using VPowerProbetag.Infrastructure;
@@ -78,6 +79,17 @@ namespace VPowerProbetag.Tests.Services
             await Assert.ThrowsAsync<InvalidOperationException>(() => service.DeleteRoleAsync(id));
 
             Assert.Equal(id, RoleId("Tester"));
+        }
+
+        [Fact]
+        public async Task Ohne_Admin_Recht_ist_kein_Lesen_moeglich()
+        {
+            var service = CreateService(_db.AddUser("viewer", RightTypes.ViewVehicle).Id);
+
+            await Assert.ThrowsAsync<InvalidOperationException>(() => service.GetRolesAsync(new LoadDataArgs()));
+            await Assert.ThrowsAsync<InvalidOperationException>(() => service.GetRoleAsync(RoleId("Rolle admin")));
+            await Assert.ThrowsAsync<InvalidOperationException>(() => service.GetRightsAsync());
+            await Assert.ThrowsAsync<InvalidOperationException>(() => service.GetUsersAsync());
         }
 
         [Fact]

@@ -1,3 +1,4 @@
+using Radzen;
 using VPowerProbetag.EntityFramework.Entities;
 using VPowerProbetag.Enums;
 using VPowerProbetag.Infrastructure;
@@ -62,6 +63,15 @@ namespace VPowerProbetag.Tests.Services
 
             using var context = _db.CreateDbContext();
             Assert.Equal(["admin", "editor"], context.User.Select(u => u.Login).ToList().Order());
+        }
+
+        [Fact]
+        public async Task Ohne_Admin_Recht_ist_kein_Lesen_moeglich()
+        {
+            var service = CreateService(_db.AddUser("viewer", RightTypes.ViewVehicle).Id);
+
+            await Assert.ThrowsAsync<InvalidOperationException>(() => service.GetUsersAsync(new LoadDataArgs()));
+            await Assert.ThrowsAsync<InvalidOperationException>(() => service.GetUserAsync(_admin.Id));
         }
 
         [Fact]

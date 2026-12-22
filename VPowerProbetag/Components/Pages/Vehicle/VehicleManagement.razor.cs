@@ -40,11 +40,22 @@ namespace VPowerProbetag.Components.Pages.Vehicle
         {
             isLoading = true;
 
-            var result = await VehicleService.GetVehiclesAsync(args);
-            vehicleData = result.ListData;
-            count = result.Count;
-
-            isLoading = false;
+            try
+            {
+                var result = await VehicleService.GetVehiclesAsync(args);
+                vehicleData = result.ListData;
+                count = result.Count;
+            }
+            catch (InvalidOperationException ex)
+            {
+                vehicleData = [];
+                count = 0;
+                NotificationService.Notify(NotificationSeverity.Error, "Laden nicht möglich", ex.Message);
+            }
+            finally
+            {
+                isLoading = false;
+            }
         }
 
         private async Task Add()

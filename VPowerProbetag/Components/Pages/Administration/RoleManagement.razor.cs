@@ -23,11 +23,22 @@ namespace VPowerProbetag.Components.Pages.Administration
         {
             isLoading = true;
 
-            var result = await RoleService.GetRolesAsync(args);
-            roles = result.ListData;
-            count = result.Count;
-
-            isLoading = false;
+            try
+            {
+                var result = await RoleService.GetRolesAsync(args);
+                roles = result.ListData;
+                count = result.Count;
+            }
+            catch (InvalidOperationException ex)
+            {
+                roles = [];
+                count = 0;
+                NotificationService.Notify(NotificationSeverity.Error, "Laden nicht möglich", ex.Message);
+            }
+            finally
+            {
+                isLoading = false;
+            }
         }
 
         private async Task AddRole()

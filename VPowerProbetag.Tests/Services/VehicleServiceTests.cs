@@ -1,4 +1,5 @@
 using FluentValidation;
+using Radzen;
 using VPowerProbetag.Enums;
 using VPowerProbetag.Services;
 using VPowerProbetag.Tests.Infrastructure;
@@ -19,6 +20,28 @@ namespace VPowerProbetag.Tests.Services
             _scanner,
             new VehicleDataValidator(_db.UowFactory),
             new VehicleScanImageValidator());
+
+        [Fact]
+        public async Task Lesen_mit_Recht_liefert_Fahrzeuge()
+        {
+            var vehicle = TestData.Vehicle();
+            _db.Add(vehicle);
+            var service = CreateService(RightTypes.ViewVehicle);
+
+            Assert.Equal(1, (await service.GetVehiclesAsync(new LoadDataArgs())).Count);
+            Assert.NotNull(await service.GetVehicleAsync(vehicle.Id));
+        }
+
+        [Fact]
+        public async Task Lesen_ohne_Recht_wird_abgelehnt()
+        {
+            var vehicle = TestData.Vehicle();
+            _db.Add(vehicle);
+            var service = CreateService(RightTypes.AdminAccess);
+
+            await Assert.ThrowsAsync<InvalidOperationException>(() => service.GetVehiclesAsync(new LoadDataArgs()));
+            await Assert.ThrowsAsync<InvalidOperationException>(() => service.GetVehicleAsync(vehicle.Id));
+        }
 
         [Fact]
         public async Task Anlegen_speichert_bereinigte_Werte()

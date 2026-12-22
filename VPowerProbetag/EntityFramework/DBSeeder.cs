@@ -42,6 +42,12 @@ namespace VPowerProbetag.EntityFramework
                 context.Set<UserToRole>().AddRange(SeedData.UserToRoles(roleIds, userIds));
                 await context.SaveChangesAsync(ct);
             }
+
+            if (!await context.Set<VehicleData>().AnyAsync(ct))
+            {
+                context.Set<VehicleData>().AddRange(SeedData.Vehicles());
+                await context.SaveChangesAsync(ct);
+            }
         }
 
         public static void Seed(DbContext context)
