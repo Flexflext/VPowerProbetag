@@ -15,7 +15,8 @@
                 IsLoading="@isLoading"
                 AllowVirtualization="true"
                 AllowSorting="true"
-                AllowFiltering="false"
+                AllowFiltering="true"
+                FilterMode="FilterMode.Advanced"
                 FilterCaseSensitivity="FilterCaseSensitivity.CaseInsensitive"
                 Style="height: calc(100vh - 170px);">
     <Columns>
@@ -27,7 +28,6 @@
                 <RadzenButton Variant="Variant.Text" Icon="edit" Click="@(() => EditUser(user.Id))" />
             </Template>
         </RadzenDataGridColumn>
-        <RadzenDataGridColumn Property="@nameof(UserModel.Id)" Title="Id" Width="100px" Filterable="false" />
         <RadzenDataGridColumn Property="@nameof(UserModel.Login)" Title="Login" />
     </Columns>
 </RadzenDataGrid>

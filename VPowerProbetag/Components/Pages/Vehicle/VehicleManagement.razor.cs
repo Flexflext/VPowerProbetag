@@ -1,8 +1,10 @@
 ﻿using Microsoft.AspNetCore.Components;
+using Microsoft.AspNetCore.Components.Authorization;
 using Radzen;
 using Radzen.Blazor;
-using VPowerProbetag.Components.Pages.Administration.Popups;
 using VPowerProbetag.Components.Pages.Vehicle.Popups;
+using VPowerProbetag.Config;
+using VPowerProbetag.Enums;
 using VPowerProbetag.Models;
 using VPowerProbetag.Services;
 
@@ -10,43 +12,59 @@ namespace VPowerProbetag.Components.Pages.Vehicle
 {
     public partial class VehicleManagement : ComponentBase
     {
-        [Inject] public UserService UserService { get; set; }
+        [CascadingParameter] private Task<AuthenticationState> AuthState { get; set; } = default!;
+        [Inject] public VehicleService VehicleService { get; set; }
         [Inject] public DialogService DialogService { get; set; }
         [Inject] public NotificationService NotificationService { get; set; }
         private List<VehicleDataModel> vehicleData;
         private int count;
         private bool isLoading = false;
+        private bool canCreate;
+        private bool canEdit;
 
 
         private RadzenDataGrid<VehicleDataModel> grid = default!;
+
+        protected override async Task OnInitializedAsync()
+        {
+            var user = (await AuthState).User;
+            canCreate = user.HasRight(RightTypes.CreateVehicle);
+            canEdit = user.HasRight(RightTypes.EditVehicle);
+        }
 
         private async Task LoadData(LoadDataArgs args)
         {
             isLoading = true;
 
-            //LoadDataModel<UserModel> result = await UserService.GetUsersAsync(args);
-            //users = result.ListData;
-            //count = result.Count;
+            var result = await VehicleService.GetVehiclesAsync(args);
+            vehicleData = result.ListData;
+            count = result.Count;
 
             isLoading = false;
         }
 
         private async Task Add()
         {
+            if (!canCreate)
+                return;
+
             bool result = await VehicleDataManagementDialog.OpenAsync(DialogService, null);
             if (result == true)
             {
-                NotificationService.Notify(NotificationSeverity.Success, "Neue Fahrzeugstammdaten Erfolgreich angelegt.");
+                NotificationService.Notify(NotificationSeverity.Success, "Speichern erfolgreich", "Neue Fahrzeugstammdaten angelegt.");
                 await grid.Reload();
             }
         }
 
         private async Task Edit(int id)
         {
+            if (!canEdit)
+                return;
+
             bool result = await VehicleDataManagementDialog.OpenAsync(DialogService, id);
             if (result == true)
             {
-                NotificationService.Notify(NotificationSeverity.Success, "Fahrzeugstammdaten Erfolgreich aktualisiert.");
+                NotificationService.Notify(NotificationSeverity.Success, "Speichern erfolgreich", "Fahrzeugstammdaten aktualisiert.");
                 await grid.Reload();
             }
 

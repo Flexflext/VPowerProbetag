@@ -1,6 +1,5 @@
 ﻿using Microsoft.AspNetCore.Components;
 using Radzen;
-using VPowerProbetag.EntityFramework.Entities;
 using VPowerProbetag.Models;
 using VPowerProbetag.Services;
 
@@ -10,7 +9,7 @@ namespace VPowerProbetag.Components.Pages.Vehicle.Popups
     {
         [Parameter] public int? VehicleId { get; set; }
         [Inject] public DialogService DialogService { get; set; }
-        [Inject] public UserService UserService { get; set; }
+        [Inject] public VehicleService VehicleService { get; set; }
 
         private VehicleDataModel? model;
         private string? errorMessage;
@@ -20,19 +19,14 @@ namespace VPowerProbetag.Components.Pages.Vehicle.Popups
         {
             if (VehicleId != null)
             {
-                //var user = await UserService.GetUserAsync(VehicleId.Value);
+                model = await VehicleService.GetVehicleAsync(VehicleId.Value);
 
-                //if (user is null)
-                //{
-                //    DialogService.Close(false);
-                //    return;
-                //}
-
-                model = new VehicleDataModel {  };
+                if (model is null)
+                    DialogService.Close(false);
             }
             else
             {
-                model = new VehicleDataModel {  };
+                model = new VehicleDataModel();
             }
         }
 
@@ -45,14 +39,13 @@ namespace VPowerProbetag.Components.Pages.Vehicle.Popups
             {
                 if (VehicleId != null)
                 {
-                    //await UserService.UpdateUserAsync(VehicleId.Value, model!.Login, model.Password);
+                    await VehicleService.UpdateVehicleAsync(VehicleId.Value, model!);
                 }
                 else
                 {
-                    //await UserService.CreateUserAsync(model!.Login, model.Password!);
+                    await VehicleService.CreateVehicleAsync(model!);
                 }
 
-                
                 DialogService.Close(true);
             }
             catch (InvalidOperationException ex)

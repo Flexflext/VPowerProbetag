@@ -1,5 +1,6 @@
 ﻿using Microsoft.EntityFrameworkCore;
 using Radzen;
+using System.Globalization;
 using System.Linq.Expressions;
 using VPowerProbetag.Models;
 namespace VPowerProbetag.EntityFramework.Repositories
@@ -41,10 +42,18 @@ namespace VPowerProbetag.EntityFramework.Repositories
             Func<IQueryable<TResult>, IOrderedQueryable<TResult>> defaultOrder,
             CancellationToken ct = default)
         {
-            if (args.Filters?.Any() == true)
+            var filters = args.Filters?.ToList() ?? [];
+
+            foreach (var filter in filters.Where(IsNumericContains<TResult>).ToList())
+            {
+                query = ApplyNumericContains(query, filter);
+                filters.Remove(filter);
+            }
+
+            if (filters.Count > 0)
             {
                 query = query.Where(
-                    args.Filters,
+                    filters,
                     LogicalFilterOperator.And,
                     FilterCaseSensitivity.CaseInsensitive);
             }
@@ -65,6 +74,32 @@ namespace VPowerProbetag.EntityFramework.Repositories
                 Count = count,
                 ListData = items
             };
+        }
+
+        private static bool IsNumericContains<TResult>(FilterDescriptor filter) =>
+            filter.FilterOperator == FilterOperator.Custom
+            && filter.FilterValue is not null
+            && typeof(TResult).GetProperty(filter.Property)?.PropertyType == typeof(int);
+
+        /// <summary>"Enthält" auf Zahlen: Radzen kennt Contains nur für Texte, Zahlenspalten nutzen daher FilterOperator.Custom.</summary>
+        private static IQueryable<TResult> ApplyNumericContains<TResult>(
+            IQueryable<TResult> query,
+            FilterDescriptor filter)
+        {
+            var search = Convert.ToString(filter.FilterValue, CultureInfo.InvariantCulture)!;
+
+            var parameter = Expression.Parameter(typeof(TResult), "x");
+            var text = Expression.Call(
+                Expression.Property(parameter, filter.Property),
+                nameof(int.ToString),
+                Type.EmptyTypes);
+            var contains = Expression.Call(
+                text,
+                nameof(string.Contains),
+                Type.EmptyTypes,
+                Expression.Constant(search));
+
+            return query.Where(Expression.Lambda<Func<TResult, bool>>(contains, parameter));
         }
 
         private static IQueryable<TResult> ApplySorts<TResult>(

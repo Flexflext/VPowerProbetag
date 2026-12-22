@@ -58,3 +58,10 @@ h1:focus {
 .form-floating > .form-control-plaintext:focus::placeholder, .form-floating > .form-control:focus::placeholder {
     text-align: start;
 }
+
+/* Grid-Filter: nur das Suchfeld (3. Element) zeigen. Operator, Und/Oder und zweite
+   Bedingung lassen sich in Radzen nicht per Option ausblenden. */
+form.rz-grid-filter > :nth-child(2),
+form.rz-grid-filter > :nth-child(n+4) {
+    display: none;
+}

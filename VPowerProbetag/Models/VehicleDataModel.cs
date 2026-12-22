@@ -6,7 +6,7 @@
         public string Owner { get; set; } = string.Empty;
         public string Vin { get; set; } = string.Empty;
         public string LicensePlate { get; set; } = string.Empty;
-        public DateTime FirstRegistration { get; set; }
+        public DateTime? FirstRegistration { get; set; }
         public DateTime? InspectionValidUntil { get; set; }
         public string Manufacturer { get; set; } = string.Empty;
         public string Model { get; set; } = string.Empty;

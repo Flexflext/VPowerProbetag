@@ -16,18 +16,33 @@
                 IsLoading="@isLoading"
                 AllowVirtualization="true"
                 AllowSorting="true"
-                AllowFiltering="false"
+                AllowFiltering="true"
+                FilterMode="FilterMode.Advanced"
+                AllowFilterDateInput="true"
+                FilterDateFormat="dd.MM.yyyy"
                 FilterCaseSensitivity="FilterCaseSensitivity.CaseInsensitive"
                 Style="height: calc(100vh - 170px);">
     <Columns>
-        <RadzenDataGridColumn Width="60px" Filterable="false" Sortable="false">
+        <RadzenDataGridColumn Width="60px" Filterable="false" Sortable="false" Visible="@(canCreate || canEdit)">
             <HeaderTemplate>
-                <RadzenButton Variant="Variant.Text" Icon="add" Click="Add" />
+                @if (canCreate)
+                {
+                    <RadzenButton Variant="Variant.Text" Icon="add" Click="Add" />
+                }
             </HeaderTemplate>
             <Template Context="con">
-                <RadzenButton Variant="Variant.Text" Icon="edit" Click="@(() => Edit(con.Id))" />
+                @if (canEdit)
+                {
+                    <RadzenButton Variant="Variant.Text" Icon="edit" Click="@(() => Edit(con.Id))" />
+                }
             </Template>
         </RadzenDataGridColumn>
-        <RadzenDataGridColumn Property="@nameof(VehicleDataModel.Id)" Title="Id" Width="100px" Filterable="false" />
+        <RadzenDataGridColumn Property="@nameof(VehicleDataModel.LicensePlate)" Title="Kennzeichen" Width="180px" />
+        <RadzenDataGridColumn Property="@nameof(VehicleDataModel.Vin)" Title="FIN" Width="200px" />
+        <RadzenDataGridColumn Property="@nameof(VehicleDataModel.Manufacturer)" Title="Hersteller" Width="150px" />
+        <RadzenDataGridColumn Property="@nameof(VehicleDataModel.Model)" Title="Modell" Width="150px" />
+        <RadzenDataGridColumn Property="@nameof(VehicleDataModel.Owner)" Title="Halter" Width="200px" />
+        <RadzenDataGridColumn Property="@nameof(VehicleDataModel.FirstRegistration)" Title="Erstzulassung" FormatString="{0:dd.MM.yyyy}" Width="190px" />
+        <RadzenDataGridColumn Property="@nameof(VehicleDataModel.InspectionValidUntil)" Title="HU gültig bis" FormatString="{0:dd.MM.yyyy}" Width="190px" />
     </Columns>
 </RadzenDataGrid>

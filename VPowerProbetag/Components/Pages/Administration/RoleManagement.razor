@@ -15,7 +15,9 @@
                 IsLoading="@isLoading"
                 AllowVirtualization="true"
                 AllowSorting="true"
-                AllowFiltering="false"
+                AllowFiltering="true"
+                FilterMode="FilterMode.Advanced"
+                FilterCaseSensitivity="FilterCaseSensitivity.CaseInsensitive"
                 Style="height: calc(100vh - 170px);">
     <Columns>
         <RadzenDataGridColumn Width="60px" Filterable="false" Sortable="false">
@@ -26,9 +28,8 @@
                 <RadzenButton Variant="Variant.Text" Icon="edit" Click="@(() => EditRole(role.Id))" />
             </Template>
         </RadzenDataGridColumn>
-        <RadzenDataGridColumn Property="@nameof(RoleModel.Id)" Title="Id" Width="100px" />
         <RadzenDataGridColumn Property="@nameof(RoleModel.RoleName)" Title="Rolle" />
-        <RadzenDataGridColumn Property="@nameof(RoleModel.RightCount)" Title="Anzahl Rechte" Width="150px" />
-        <RadzenDataGridColumn Property="@nameof(RoleModel.UserCount)" Title="Anzahl Benutzer" Width="150px" />
+        <RadzenDataGridColumn Property="@nameof(RoleModel.RightCount)" Title="Anzahl Rechte" Width="200px" FilterOperator="FilterOperator.Custom" />
+        <RadzenDataGridColumn Property="@nameof(RoleModel.UserCount)" Title="Anzahl Benutzer" Width="200px" FilterOperator="FilterOperator.Custom" />
     </Columns>
 </RadzenDataGrid>

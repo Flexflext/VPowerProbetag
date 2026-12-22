@@ -35,7 +35,7 @@ else
                 <RadzenColumn Size="12" SizeMD="6">
                     <RadzenStack Gap="0.25rem">
                         <RadzenLabel Text="Erstzulassung (B)" Component="FirstRegistration" />
-                        <RadzenDatePicker TValue="DateTime" Name="FirstRegistration"
+                        <RadzenDatePicker TValue="DateTime?" Name="FirstRegistration"
                                           @bind-Value="model.FirstRegistration"
                                           DateFormat="dd.MM.yyyy" Style="width: 100%;" />
                         <RadzenRequiredValidator Component="FirstRegistration" Text="Erstzulassung ist erforderlich." />
